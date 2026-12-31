@@ -402,7 +402,7 @@ async function alertImportTests(browser, base) {
 // ITSM only: the guided change form reaches the outputs screen as a readable record.
 async function changeRecordTests(browser, base) {
   if (TOOL !== 'itsm') return;
-  const NAME = BROWSER + ' / generated records (change request shown, risk out of 120, incident fields)', t0 = Date.now();
+  const NAME = BROWSER + ' / generated records (change request and RCA report shown, risk out of 120, incident fields)', t0 = Date.now();
   const ctx = await browser.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage();
   try {
     await page.goto(base + '/' + TOOL_HTML); await page.waitForTimeout(1200);
@@ -414,13 +414,39 @@ async function changeRecordTests(browser, base) {
       if (top !== 120) out.push('risk factors add up to ' + top + ', not 120');
       regenSection('change');
       want('cr_out', '[short_description]: Resize pool'); want('cr_out', '/120)'); want('cr_out', 'A Smith (2027-01-05)');
+      put('rca_rootcause', 'Pool limit too low'); regenSection('rca');
+      want('rca_report_out', 'ROOT CAUSE ANALYSIS REPORT'); want('rca_report_out', 'Pool limit too low');
+      if (!document.getElementById('rca_report_out').closest('#stage7')) out.push('RCA report is not on the outputs screen');
+      if (!document.getElementById('rca_report_out').closest('.accordion-body').classList.contains('open')) out.push('regenerating the RCA report does not open it');
       if (!document.getElementById('cr_out').closest('#stage7')) out.push('change record is not on the outputs screen');
       want('sn_out', 'Target priority: 2 - High'); if (document.getElementById('sn_out').textContent.includes('[severity]: P')) out.push('P rating written to the ServiceNow severity field');
       if (document.getElementById('scr_pir_required').value !== 'yes_recommended') out.push('normal change review default is ' + document.getElementById('scr_pir_required').value);
       return out;
     });
-    note(!bad.length, NAME, bad.join('; ') || 'change and incident records read back correctly', (Date.now() - t0) / 1000);
+    note(!bad.length, NAME, bad.join('; ') || 'change, RCA and incident records read back correctly', (Date.now() - t0) / 1000);
   } catch (e) { note(false, NAME, e.message); } finally { await ctx.close(); }
+}
+
+// ITSM only: on a first visit the tour waits for the welcome screen and opens only when asked for.
+async function firstVisitTests(browser, base) {
+  if (TOOL !== 'itsm') return;
+  const NAME = BROWSER + ' / first visit (welcome screen, then tour only when chosen)', t0 = Date.now(), bad = [];
+  const state = (page) => page.evaluate(() => ['welcomeOverlay', 'obOverlay'].map((id) => getComputedStyle(document.getElementById(id)).display !== 'none' ? 'open' : 'closed').join('/'));
+  for (const choice of ['incident', 'customer', 'p1', 'simple', 'skip', 'explore']) {
+    const ctx = await browser.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage();
+    const check = async (when, want) => { const got = await state(page); if (got !== want) bad.push(choice + ', ' + when + ': welcome/tour ' + got + ', expected ' + want); };
+    try {
+      await page.goto(base + '/' + TOOL_HTML); await page.waitForTimeout(1200);
+      await check('on load', 'open/closed');
+      await page.locator('#welcomeOverlay [onclick="welcomeChoice(\'' + choice + '\')"]').first().click(); await page.waitForTimeout(400);
+      await check('after choosing', choice === 'explore' ? 'closed/open' : 'closed/closed');
+      if (choice === 'explore') { for (let i = 0; i < 10; i++) { await page.locator('#obNext').click(); await page.waitForTimeout(250); } await check('after finishing the tour', 'closed/closed'); }
+      await page.reload(); await page.waitForTimeout(1200);
+      await check('next visit', 'closed/closed');
+      if (choice === 'skip') { await page.locator('[onclick="obRestart()"]').click(); await page.waitForTimeout(400); await check('after pressing ?', 'closed/open'); }
+    } catch (e) { bad.push(choice + ': ' + e.message.split('\n')[0]); } finally { await ctx.close(); }
+  }
+  note(!bad.length, NAME, bad.join('; ') || 'all 6 welcome choices behave', (Date.now() - t0) / 1000);
 }
 
 async function fileTests(browser) {
@@ -474,7 +500,7 @@ async function fileTests(browser) {
   console.log('browser: ' + BROWSER + ' ' + browser.version() + '  tool: ' + TOOL + '  repo: ' + REPO);
   let srv = null;
   try {
-    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); await alertImportTests(browser, origin); await changeRecordTests(browser, origin); }
+    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); await alertImportTests(browser, origin); await changeRecordTests(browser, origin); await firstVisitTests(browser, origin); }
     if (ONLY === 'all' || ONLY === 'file') await fileTests(browser);
   } finally { await browser.close(); if (srv) srv.close(); }
   const failed = results.filter((r) => !r.ok);

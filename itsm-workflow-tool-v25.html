@@ -602,6 +602,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14
 /* ── FIRST-TIME WELCOME ── */
 .welcome-overlay{position:fixed;inset:0;z-index:990;background:rgba(0,0,0,0.88);display:flex;align-items:center;justify-content:center;}
 .welcome-overlay.hidden{display:none;}
+/* Scroll when the box is taller than the window, so the top and the Skip link stay reachable */
+.welcome-overlay{overflow-y:auto;}
+.welcome-overlay .welcome-box{margin:auto;flex-shrink:1;}
 .welcome-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:32px;max-width:600px;width:92%;text-align:center;}
 .welcome-title{font-size:22px;font-weight:600;color:var(--text);margin-bottom:8px;}
 .welcome-sub{font-size:14px;color:var(--text2);line-height:1.65;margin-bottom:24px;}
@@ -6063,6 +6066,13 @@ Nav bar → Problem → Create New<br>
       </div>
       <div class="accordion-body"><div class="output-content" id="cr_out">Generating...</div></div>
     </div>
+    <div class="accordion-item lite-hide" id="acc_rca_report_out">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <div class="accordion-header-left"><span class="output-badge output-conf">Report</span><span class="accordion-title">RCA Report</span></div>
+        <div class="accordion-header-right"><button class="copy-btn" onclick="event.stopPropagation();copyOutput('rca_report_out',this)">Copy</button><button class="dl-btn" onclick="event.stopPropagation();dlOutput('rca_report_out','rca-report.txt')">Download</button><span class="accordion-arrow">&#9660;</span></div>
+      </div>
+      <div class="accordion-body"><div class="output-content" id="rca_report_out">Generating...</div></div>
+    </div>
   </div><!-- /outputAccordion -->
 </div><!-- /stage7 -->
 
@@ -8410,6 +8420,9 @@ const obSteps=[
 
 function obStart(){
   if(localStorage.getItem(OB_KEY))return;
+  // Never open over the first-visit welcome screen. That screen offers the tour itself.
+  var _wo=document.getElementById('welcomeOverlay');
+  if(_wo&&getComputedStyle(_wo).display!=='none')return;
   obStep=0;
   var _oo=document.getElementById('obOverlay');if(_oo)_oo.style.display='block';
   obRender();
@@ -12493,6 +12506,8 @@ function welcomeChoice(choice){
   else if(choice==='customer')startCustomerMode();
   else if(choice==='p1')startFastTrack();
   else if(choice==='explore'){obRestart();}
+  // Any other choice means the tour was not wanted: do not open it on the next visit. The ? button still starts it.
+  if(choice!=='explore'){try{localStorage.setItem(OB_KEY,'1');}catch(e){}}
   // 'skip' — do nothing, show tool
 }
 
@@ -18467,6 +18482,8 @@ window.addEventListener('load',()=>{
         <div class="changelog-item">ServiceNow, Jira and Confluence: field names and addresses checked against vendor documentation and corrected. Custom fields are now labelled as custom</div>
         <div class="changelog-item">Alert import: Dynatrace, Datadog, New Relic, Grafana and PagerDuty default payloads now load correctly</div>
         <div class="changelog-item">Change Request record now appears on the outputs screen, with its risk score shown out of 120</div>
+        <div class="changelog-item">RCA Report now appears on the outputs screen</div>
+        <div class="changelog-item">Guided tour no longer opens over the welcome screen. Choose the explore option or press ? to start it</div>
         <div class="changelog-item">Weekly monitor: matches whole words in headlines, reports a source that returns nothing as an error, and links each notice to its own source</div>
       </div>
       <div class="changelog-section">
