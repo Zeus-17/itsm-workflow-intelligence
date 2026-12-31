@@ -484,7 +484,11 @@ async function incidentJourneyTests(browser, base) {
     await page.goto(base + '/' + TOOL_HTML); await page.waitForTimeout(1200);
     await page.locator('#welcomeOverlay [onclick="welcomeChoice(\'incident\')"]').first().click();
     if (await page.locator('#cr_pir_required').inputValue() !== 'recommended') bad.push('clearing the form loses the review default');
+    await page.waitForTimeout(1800); await page.evaluate(() => localStorage.removeItem('itsm_session'));
+    await page.locator('#t1_observation').fill('Card payments'); await page.waitForTimeout(1900);
+    if (!(await page.evaluate(() => localStorage.getItem('itsm_session') || '')).includes('Card payments')) bad.push('typing in the observation box is not autosaved');
     await fill({ t1_observation: 'Card payments fail with HTTP 503', t1_detection: { index: 1 }, t1_detected: '2026-12-01T09:12', t1_service: 'Payment Gateway', t1_users: '4', t1_regulatory: '2' });
+    if (await text('cc_obs') === '0 / 500') bad.push('observation box does not count characters');
     await page.locator('#sevP1').click(); await next(1, 'validateAndGoTo(2)');
     if (!await page.locator('#sla_regulatory').isChecked() || !await page.locator('#sla_regulatory').isVisible()) bad.push('triage regulatory answer does not set a visible flag');
     await fill({ i_shortdesc: 'Gateway returning 503', i_started: '2026-12-01T09:12', i_ack: '2026-12-01T09:16', i_resolved: '2026-12-01T10:42', i_desc: 'Card payments failing', i_ci: 'PAY-GW-PROD-01', i_assigngroup: 'Payments Support', i_diagnosis: 'Connection pool exhausted' });
@@ -516,6 +520,8 @@ async function incidentJourneyTests(browser, base) {
     await page.evaluate(() => { slaPausedMins = 99; clearAllNoConfirm(); const put = (id, v) => { document.getElementById(id).value = v; }; put('t1_service', 'Second'); put('t1_observation', 'Another fault'); setSev('P3'); regenSection('all'); });
     for (const id of ['sn_out', 'conf_out', 'prob_out', 'rca_report_out']) await not(id, 'ONLY-IN-FIRST', 'INC0045678', 'PRB0007777', 'Payment Gateway');
     await want('sn_out', '[state]: New (1)', '[u_regulatory_risk]: No', '[u_sla_breach]: Not assessed');
+    const pri = await page.evaluate(() => { const v = () => document.getElementById('i_impact').value + document.getElementById('i_urgency').value, r = []; ['P1', 'P2', 'P3', 'P4'].forEach((p) => { setSev(p); r.push(v()); }); document.getElementById('i_impact').value = '1'; setSev('P2'); r.push(v()); return r.join(); });
+    if (pri !== '11,21,22,32,11') bad.push('impact and urgency by severity: ' + pri);
     if (await page.evaluate(() => slaPausedMins)) bad.push('held SLA minutes carry over');
   } catch (e) { bad.push(e.message.split('\n').slice(0, 3).join(' ') + ' (stage ' + await page.evaluate(() => currentStage).catch(() => '?') + ')'); } finally { await ctx.close(); }
   note(!bad.length, NAME, bad.join('; ') || 'two incidents checked', (Date.now() - t0) / 1000);
