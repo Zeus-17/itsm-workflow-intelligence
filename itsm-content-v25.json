@@ -1,27 +1,26 @@
 {
   "meta": {
-    "content_version": "2026-10-10",
+    "content_version": "2026-12-31",
     "schema_version": "1",
     "tool_version": "v25",
-    "changelog": "2026-10-10: DORA citations corrected against Regulation (EU) 2022/2554 (Art. 17 no longer described as requiring human oversight; Art. 19 timings attributed to Delegated Regulation (EU) 2025/301; Art. 28 -> Art. 30 for contractual provisions; Art. 9(4)(f) for patching); removed stale RTS-pending notice as Delegated Regulations (EU) 2024/1772 and 2025/301 are published. | 2026-06-03: Corrected DORA Article 18/19 attribution — reporting timelines (4h/72h/1 month) moved to Article 19 entry where they belong; Article 18 entry now correctly describes classification scope only. Updated next_review to Q3 2026. | Initial content layer 2026-01-15: Regulatory guidance validated against FCA Handbook Jan 2026, DORA Articles 17/18/19 (classification criteria: Delegated Regulation (EU) 2024/1772; report content and time limits: Delegated Regulation (EU) 2025/301), UK GDPR/ICO guidance Jan 2026, ITIL 4 current edition.",
-    "next_review": "2026-09-15",
-    "maintainer": "Update this file when FCA, EBA, ICO or AXELOS publish material changes. Increment content_version to YYYY-MM-DD of update. Add entry to changelog.",
+    "changelog": "2026-12-31: Content review. SUP 15.3.1R wording corrected (firms must notify the FCA immediately). FCA PS26/2 added (applies from 18 March 2027). Payment incident wording corrected (regulation 99 notifications go to the FCA). ICO entries updated for the Information Commission. ITIL notes updated for ITIL (Version 5). | 2026-10-10: DORA citations corrected against Regulation (EU) 2022/2554 (Art. 17 no longer described as requiring human oversight; Art. 19 timings attributed to Delegated Regulation (EU) 2025/301; Art. 28 -> Art. 30 for contractual provisions; Art. 9(4)(f) for patching); removed stale RTS-pending notice as Delegated Regulations (EU) 2024/1772 and 2025/301 are published. | 2026-06-03: Corrected DORA Article 18/19 attribution — reporting timelines (4h/72h/1 month) moved to Article 19 entry where they belong; Article 18 entry now correctly describes classification scope only. Updated next_review to Q3 2026. | Initial content layer 2026-01-15: Regulatory guidance validated against FCA Handbook Jan 2026, DORA Articles 17/18/19 (classification criteria: Delegated Regulation (EU) 2024/1772; report content and time limits: Delegated Regulation (EU) 2025/301), UK GDPR/ICO guidance Jan 2026, ITIL 4 current edition.",
+    "next_review": "2027-03-18",
+    "maintainer": "Update this file when FCA, EBA, ICO or PeopleCert (ITIL) publish material changes. Increment content_version to YYYY-MM-DD of update. Add entry to changelog.",
     "last_checked_at": "2026-12-28",
     "last_check_result": "notices_found"
   },
   "content_warnings": [
     {
-      "id": "eba_dora_20261228",
-      "type": "info",
-      "title": "EBA — EU DORA and operational resilience — new publication detected",
-      "text": "​The EBA proposes targeted simplification of the EU credit risk framework to enhance efficiency and risk sensitivity while preserving prudential soundness. Review for relevance to your EU DORA obligations. Always verify at the authoritative source.",
-      "authority": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-      "authorityName": "EU DORA — Digital Operational Resilience Act (EUR-Lex Official Journal)",
-      "detected": "2026-12-28",
+      "id": "fca_ps26_2",
+      "type": "warn",
+      "title": "New FCA incident reporting rules from 18 March 2027",
+      "text": "FCA PS26/2 sets new rules for reporting operational incidents and material third party arrangements. They apply from 18 March 2027; the existing notification rules apply until then. Check what this means for your firm with your compliance team.",
+      "authority": "https://www.fca.org.uk/publications/policy-statements/ps26-2-operational-incident-third-party-reporting",
+      "authorityName": "FCA — PS26/2",
       "applies_to": [
-        "eu_dora"
+        "fca"
       ],
-      "expires": "2027-03-28"
+      "expires": "2027-09-30"
     }
   ],
   "intel_rules": {
@@ -30,7 +29,7 @@
       "links": "<a href='https://www.servicenow.com/community/security-operations/ct-p/security-ops' target='_blank'>ServiceNow Security Operations ↗</a>"
     },
     "data": {
-      "hint": "<strong>Data/Database incident.</strong> If personal data may be affected, your Data Protection Officer must be notified immediately. ICO breach notification is required within 72 hours of becoming aware of a personal data breach (UK GDPR Article 33). In ServiceNow, flag the Privacy Impact field if available. DORA operational incident thresholds may also apply for financial services.",
+      "hint": "<strong>Data/Database incident.</strong> If personal data may be affected, involve your Data Protection Officer straight away. A notifiable breach must be reported to the ICO without undue delay and, where feasible, within 72 hours of becoming aware of it (UK GDPR Article 33). In ServiceNow, flag the Privacy Impact field if available. DORA incident reporting thresholds may also apply for EU financial services.",
       "links": "<a href='https://ico.org.uk/for-organisations/report-a-breach/' target='_blank'>ICO breach reporting ↗</a>"
     },
     "thirdparty": {
@@ -39,48 +38,54 @@
     }
   },
   "preflight_descriptions": {
-    "payment_regulatory": "This incident description contains payment-related terms. If operating in an FCA/PRA-regulated environment, a notification obligation assessment under FCA SUP 15 is required. Payment Services Regulations 2017 (PSR 2017) may also require notification to the PSR. Consider enabling the regulatory flag and engaging your compliance team immediately.",
-    "pii_regulatory": "The description may indicate a personal data incident under UK GDPR. The ICO 72-hour notification window starts at the point of awareness (Article 33). DPO and Legal engagement is required now. If operating in financial services, DORA operational incident reporting may also apply.",
+    "payment_regulatory": "This incident description contains payment-related terms. If you are an FCA/PRA-regulated firm, assess your notification obligations under FCA SUP 15. Payment service providers must also notify the FCA of major operational or security incidents under regulation 99 of the Payment Services Regulations 2017. Consider enabling the regulatory flag and engaging your compliance team immediately.",
+    "pii_regulatory": "The description may indicate a personal data incident under UK GDPR. A notifiable breach must be reported to the ICO without undue delay and, where feasible, within 72 hours of becoming aware of it (Article 33). Engage your DPO and Legal now. If operating in EU financial services, DORA incident reporting may also apply.",
     "dora_note": "Classification criteria and materiality thresholds for DORA are set out in Commission Delegated Regulation (EU) 2024/1772, and report content and time limits in Delegated Regulation (EU) 2025/301. Verify current thresholds with your compliance team before making any regulatory notifications."
   },
   "regulatory_references": {
     "fca_sup15": {
-      "title": "FCA SUP 15 — Notification of operational incidents",
-      "summary": "SUP 15.3.1R: firms must notify the FCA as soon as practicable of any operational incident that may require immediate attention. For major operational incidents affecting systems critical to regulated services, notification by close of business on the day is expected.",
-      "url": "https://www.handbook.fca.org.uk/handbook/SUP/15/",
-      "validated": "2026-01-15"
+      "title": "FCA SUP 15.3 — General notification requirements",
+      "summary": "SUP 15.3.1R: a firm must notify the FCA immediately it becomes aware, or has information which reasonably suggests, that a matter with serious regulatory impact has occurred, may have occurred or may occur in the foreseeable future. This includes matters that could affect its ability to provide adequate services to customers and cause them serious detriment. Principle 11 also applies. Payment service providers have separate duties under SUP 15.14. New incident reporting rules (PS26/2) apply from 18 March 2027.",
+      "url": "https://handbook.fca.org.uk/handbook/sup15/sup15s3",
+      "validated": "2026-12-31"
+    },
+    "fca_ps26_2": {
+      "title": "FCA PS26/2 — Operational incident and third party reporting",
+      "summary": "Final rules published on 18 March 2026 and in force from 18 March 2027, with guidance in FG26/3 (incidents) and FG26/4 (third parties). They define an operational incident, set the thresholds for reporting one, and give firms a single submission for the FCA, PRA and Bank of England. Existing notification rules apply until then.",
+      "url": "https://www.fca.org.uk/publications/policy-statements/ps26-2-operational-incident-third-party-reporting",
+      "validated": "2026-12-31"
     },
     "dora_article_17": {
       "title": "DORA Article 17 — ICT-related incident management process",
       "summary": "Requires financial entities to define, establish and implement an ICT-related incident management process to detect, manage and notify ICT-related incidents (Art. 17(1)). All ICT-related incidents must be recorded, with procedures that ensure root causes are identified, documented and addressed (17(2)). The process must include early warning indicators, classification procedures, assigned roles and responsibilities, communication and internal escalation plans, and reporting of major incidents to senior management and the management body (17(3)).",
       "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-      "validated": "2026-01-15"
+      "validated": "2026-10-10"
     },
     "dora_article_18": {
       "title": "DORA Article 18 — Classification of ICT-related incidents",
       "summary": "Establishes the criteria by which ICT-related incidents are classified as major. Classification determines whether Article 19 reporting obligations are triggered. The detailed classification criteria and materiality thresholds are set out in Commission Delegated Regulation (EU) 2024/1772 (published 25 June 2024). Thresholds shown in this tool are a simplified aid — verify against the Delegated Regulation.",
       "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-      "validated": "2026-06-03"
+      "validated": "2026-10-10"
     },
     "dora_article_19": {
       "title": "DORA Article 19 — Reporting of major ICT-related incidents",
       "summary": "Financial entities must report major ICT-related incidents to their competent authority (Art. 19(1)) by submitting an initial notification, an intermediate report and a final report (Art. 19(4)). Article 19(4) leaves the time limits to the technical standards: under Commission Delegated Regulation (EU) 2025/301, Article 5, the initial notification is due within 4 hours of classifying the incident as major and no later than 24 hours after becoming aware of it; the intermediate report within 72 hours of the initial notification; and the final report no later than one month after the intermediate report (or latest updated intermediate report). Reporting applies once an incident is classified as major under Article 18.",
       "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-      "validated": "2026-06-03"
+      "validated": "2026-12-31"
     },
     "uk_gdpr_article_33": {
       "title": "UK GDPR Article 33 — Personal data breach notification",
-      "summary": "Personal data breach must be notified to ICO within 72 hours of becoming aware, unless unlikely to result in risk to rights and freedoms of individuals. Controller must document all breaches, including those not notified.",
+      "summary": "A personal data breach must be notified to the ICO without undue delay and, where feasible, within 72 hours of becoming aware of it, unless it is unlikely to result in a risk to people's rights and freedoms. Controllers must document all breaches, including those not notified. The ICO has been the Information Commission since 30 September 2026; the duty is unchanged.",
       "url": "https://ico.org.uk/for-organisations/report-a-breach/",
-      "validated": "2026-01-15"
+      "validated": "2026-12-31"
     }
   },
   "itil_notes": {
-    "version": "ITIL 4 — current edition (AXELOS/PeopleCert). Practice guide updates are published periodically. Check axelos.com for amendment notices and latest edition status. This tool's practice definitions are held in this content layer — not compiled into the application — so guidance can update without requiring app changes as ITIL evolves. For organisations running hybrid ITIL environments, adopt at the pace that suits your organisation.",
-    "version_readiness": "Framework-version readiness: when AXELOS publish a new ITIL edition, updated definitions and version-aware notes will be added to this content file. The tool will surface them automatically via the content update mechanism. ITIL 4 attribution is retained as the current authoritative standard.",
-    "incident_definition": "ITIL 4 (current edition): Incident — an unplanned interruption to a service or reduction in the quality of a service.",
-    "problem_definition": "ITIL 4 (current edition): Problem — a cause, or potential cause, of one or more incidents. Problems require investigation to identify root cause and implement permanent fix.",
-    "change_definition": "ITIL 4 (current edition): Change — the addition, modification, or removal of anything that could have a direct or indirect effect on services."
+    "version": "Definitions in this tool are written against ITIL 4 (2019). ITIL (Version 5), released by PeopleCert in early 2026, is the latest edition. The two run in parallel for a period, and PeopleCert's current plan is to retire the ITIL 4 modules on 31 December 2027. See https://www.peoplecert.org/help-and-support/faq-itil.",
+    "version_readiness": "ITIL (Version 5) keeps the 34 management practices largely the same, with some adjustments and a new grouping. Definitions here will be reviewed against Version 5 at a later content review. Until then they are attributed to ITIL 4.",
+    "incident_definition": "ITIL 4: Incident — an unplanned interruption to a service or reduction in the quality of a service.",
+    "problem_definition": "ITIL 4: Problem — a cause, or potential cause, of one or more incidents. Problems require investigation to identify root cause and implement permanent fix.",
+    "change_definition": "ITIL 4: Change — the addition, modification, or removal of anything that could have a direct or indirect effect on services."
   },
   "glossary_additions": [],
   "platform_notes": {

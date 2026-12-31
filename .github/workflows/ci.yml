@@ -38,6 +38,8 @@ jobs:
         run: |
           python workspace-backup/embed.py --check
           node workspace-backup/tests/backup_run.js
+      - name: Regulatory content monitor
+        run: node monitor/tests/monitor_run.js
       - name: Schema package
         run: python schemas/check_schemas.py
       - name: Validation layer, audit trail, failsafe, shipped artifact

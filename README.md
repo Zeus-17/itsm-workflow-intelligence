@@ -57,7 +57,7 @@ This tool acts as an experienced colleague sitting next to them. It structures t
 - Regulatory guidance fields hidden by default — progressive disclosure reduces noise in non-regulated environments
 
 **Self-updating regulatory content**
-A GitHub Actions workflow monitors FCA, EBA (DORA) and ICO publication feeds weekly. When a relevant update is detected, a notice is automatically added pointing users to verify at the authoritative source. No manual maintenance required. Users can also trigger a manual check in Settings.
+A GitHub Actions workflow checks EBA (DORA) and FCA news and GOV.UK data protection pages weekly. When a headline mentions a relevant term, a notice is added pointing users to verify at the source. It does not check ico.org.uk, which has no feed it can read. The guidance itself is reviewed by hand at least quarterly. Users can also trigger a manual check in Settings.
 
 **Service review and reporting**
 - RAG dashboard with configurable severity thresholds per team
@@ -85,7 +85,7 @@ All session data is stored in browser `localStorage` only. Nothing is ever trans
 
 The Pre-flight Review Agent is deliberately deterministic and rules-based rather than generative AI. In FCA/DORA-regulated environments, explainable and auditable intelligence is more appropriate than a black-box LLM. Every finding has a specific cause, a clear description, and can be dismissed — the practitioner stays in control.
 
-The content layer (regulatory guidance) is separated from the tool structure so it can be updated independently via GitHub Actions without touching the HTML. When DORA RTS thresholds are finalised or FCA Handbook SUP 15 is amended, the update happens in a JSON file only — no release required.
+The content layer (regulatory guidance) is separated from the tool structure so it can be updated independently via GitHub Actions without touching the HTML. When a DORA technical standard or FCA Handbook SUP 15 is amended, the update happens in a JSON file only — no release required.
 
 The service worker was deliberately replaced with a kill-switch that clears all caches and self-destructs. A persistent cache causing users to see stale regulatory guidance would be a meaningful failure mode for a tool used in regulated environments.
 
