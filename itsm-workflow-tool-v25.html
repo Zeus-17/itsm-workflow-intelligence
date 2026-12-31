@@ -718,12 +718,12 @@ body{padding-top:calc(var(--nav-h) + 44px);}
   background:transparent;color:var(--text2);font-size:11px;cursor:pointer;
   font-family:var(--sans);transition:all 0.15s;white-space:nowrap;}
 .nav-action-btn:hover{border-color:var(--accent);color:var(--accent);}
-.lite-mode-banner{display:none;position:fixed;top:calc(var(--nav-h)+44px);left:0;right:0;
+.lite-mode-banner{display:none;position:fixed;top:calc(var(--nav-h) + 44px);left:0;right:0;
   z-index:497;padding:3px 16px;text-align:center;
   background:rgba(20,184,166,0.1);border-bottom:1px solid rgba(20,184,166,0.3);
   font-size:11px;color:var(--teal);font-family:var(--mono);}
 .lite-mode-banner.show{display:block;}
-body.lite-mode-active{padding-top:calc(var(--nav-h)+44px+22px);}
+body.lite-mode-active{padding-top:calc(var(--nav-h) + 44px + 26px);}
 body.lite-mode-body .lite-hide{display:none!important;}
 body.lite-mode-body .lite-only{display:flex!important;}
 body:not(.lite-mode-body) .lite-only{display:none!important;}
@@ -5920,7 +5920,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       What do I do with these outputs?
     </div>
-    <div class="signpost-body" id="spb_outputs"><strong>Stage 6: Generated Outputs</strong><br>All seven outputs are paste-ready for your ITSM platform. Each section is labelled with the target system and audience.<br><br><strong>Where each output goes:</strong><ul><li><strong>ServiceNow Incident Record</strong> — paste field by field into the ServiceNow Incident form. Field names in brackets match ServiceNow field IDs exactly.</li><li><strong>Jira Bug Ticket</strong> — for the engineering or QA team investigating the technical fault. Paste into a new Jira Bug issue.</li><li><strong>Jira Remediation Story</strong> — for the PO, SM or PM to track the permanent fix as a delivery item. Paste into a new Jira Story.</li><li><strong>Confluence PIR</strong> — paste into a new Confluence page under your Post-Incident Reviews space. Provides the full governance and lessons learned record.</li><li><strong>Problem Record</strong> — paste into ServiceNow Problem Management. Links back to the incident via the problem_id field.</li><li><strong>Change Request</strong> — paste into ServiceNow Change Management for CAB submission.</li><li><strong>RCA Report</strong> — standalone document for governance, audit or stakeholder review.</li></ul><strong>Tip:</strong> Use Download to save individual outputs as text files. Use Download all to get everything at once.</div>
+    <div class="signpost-body" id="spb_outputs"><strong>Stage 6: Generated Outputs</strong><br>All eight outputs are ready to paste. Each section is labelled with the target system and audience.<br><br><strong>Where each output goes:</strong><ul><li><strong>ServiceNow Incident Record</strong> — paste field by field into the ServiceNow Incident form. Field names in brackets match ServiceNow field IDs exactly.</li><li><strong>Jira Bug Ticket</strong> — for the engineering or QA team investigating the technical fault. Paste into a new Jira Bug issue.</li><li><strong>Jira Remediation Story</strong> — for the PO, SM or PM to track the permanent fix as a delivery item. Paste into a new Jira Story.</li><li><strong>Confluence PIR</strong> — paste into a new Confluence page under your Post-Incident Reviews space. Provides the full governance and lessons learned record.</li><li><strong>Problem Record</strong> — paste into ServiceNow Problem Management. Links back to the incident via the problem_id field.</li><li><strong>Change Request</strong> — paste into ServiceNow Change Management for authorisation (often by a CAB).</li><li><strong>RCA Report</strong> — standalone document for governance, audit or stakeholder review.</li><li><strong>Status Page Update</strong> — customer wording for your status page. Fill in the parts in brackets and check it before you post.</li></ul><strong>Tip:</strong> Use Download to save individual outputs as text files. Use Download all to get everything at once.</div>
   </div>
 
   <div class="update-mode-bar" id="updateModeBar">
@@ -5935,6 +5935,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
     <button class="regen-btn" onclick="regenSection('problem')">↺ Problem Record</button>
     <button class="regen-btn" onclick="regenSection('change')">↺ Change Request</button>
     <button class="regen-btn" onclick="regenSection('rca')">↺ RCA Report</button>
+    <button class="regen-btn" onclick="regenSection('status')">↺ Status Page Update</button>
     <button class="regen-btn" onclick="regenSection('all')" style="border-color:var(--accent);color:var(--accent)">↺ Regenerate All</button>
   </div>
   <!-- OBSERVABILITY DASHBOARD -->
@@ -6072,6 +6073,13 @@ Nav bar → Problem → Create New<br>
         <div class="accordion-header-right"><button class="copy-btn" onclick="event.stopPropagation();copyOutput('rca_report_out',this)">Copy</button><button class="dl-btn" onclick="event.stopPropagation();dlOutput('rca_report_out','rca-report.txt')">Download</button><span class="accordion-arrow">&#9660;</span></div>
       </div>
       <div class="accordion-body"><div class="output-content" id="rca_report_out">Generating...</div></div>
+    </div>
+    <div class="accordion-item lite-hide" id="acc_status_page_out">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <div class="accordion-header-left"><span class="output-badge output-conf">Customers</span><span class="accordion-title">Status Page Update</span></div>
+        <div class="accordion-header-right"><button class="copy-btn" onclick="event.stopPropagation();copyOutput('status_page_out',this)">Copy</button><button class="dl-btn" onclick="event.stopPropagation();dlOutput('status_page_out','status-page-update.txt')">Download</button><span class="accordion-arrow">&#9660;</span></div>
+      </div>
+      <div class="accordion-body"><div class="output-content" id="status_page_out">Generating...</div></div>
     </div>
   </div><!-- /outputAccordion -->
 </div><!-- /stage7 -->
@@ -7686,7 +7694,7 @@ refreshSessionPicker();
   applyPreset('itil');
   const mib=document.getElementById('majorIncidentBanner');if(mib)mib.style.display='none';
   const mcl=document.getElementById('miChecklistItems');if(mcl)mcl.innerHTML='';
-  ['sn_out','jira_bug_out','jira_story_out','conf_out','prob_out','cr_out','rca_report_out',
+  ['sn_out','jira_bug_out','jira_story_out','conf_out','prob_out','cr_out','rca_report_out','status_page_out',
    'mibridge_out','miinternal_out','mibusiness_out','micustomer_out'].forEach(id=>{
     const el=document.getElementById(id);
     if(el)el.textContent='Generate outputs to populate this section.';
@@ -7798,6 +7806,7 @@ function dlAllOutputs(){
     {id:'prob_out',file:'servicenow-problem.txt'},
     {id:'cr_out',file:'servicenow-change-request.txt'},
     {id:'rca_report_out',file:'rca-report.txt'},
+    {id:'status_page_out',file:'status-page-update.txt'},
     {id:'mibridge_out',file:'mi-bridge-pack.txt'}
   ];
   outputs.forEach((o,i)=>setTimeout(()=>dlOutput(o.id,o.file),i*300));
@@ -8265,11 +8274,12 @@ function regenSection(section){
   // First regenerate all outputs in memory
   generateAllOutputs();
   generateCROutput();
+  generateStatusPageOutput();
   addTimelineEvent('Output regenerated: '+section,'auto');
   // Open the relevant accordion
   const sectionMap={
     sn:'sn_out',jira_bug:'jira_bug_out',jira_story:'jira_story_out',
-    confluence:'conf_out',problem:'prob_out',change:'cr_out',rca:'rca_report_out',all:null
+    confluence:'conf_out',problem:'prob_out',change:'cr_out',rca:'rca_report_out',status:'status_page_out',all:null
   };
   if(section!=='all'){
     const targetId=sectionMap[section];
@@ -8665,20 +8675,21 @@ function generateStatusPageOutput(){
   var org=orgName();
   var sev=selectedSev||'P3';
   var resolved=g('i_resolved');
-  var diagnosis=g('i_diagnosis')||'';
   var wa=g('i_workaround')||'';
   var obs=g('t1_observation')||'';
   var now=new Date().toLocaleString('en-GB');
 
-  var status=resolved?'resolved':diagnosis.length>10?'identified':'investigating';
+  // Only say the cause is identified once a root cause is recorded. An initial diagnosis is not a confirmed cause.
+  var status=resolved?'resolved':g('rca_rootcause')?'identified':'investigating';
   var statusText={investigating:'Investigating',identified:'Issue Identified',resolved:'Resolved'}[status]||'Investigating';
 
   var impact='';
   var uv=parseInt(g('t1_users'));
-  if(uv>=4)impact='All users are affected.';
+  if(uv>=5)impact='All users are affected.';
   else if(uv>=3)impact='A large number of users may be experiencing this issue.';
   else if(uv>=2)impact='Some users may be experiencing this issue.';
-  else impact='A small number of users may be affected.';
+  else if(uv>=1)impact='A small number of users may be affected.';
+  else impact='[Say who is affected, once known]';
 
   var customerDesc=obs.length>20?obs:('We are aware of an issue affecting '+svc+'.');
   // Strip technical jargon — replace common patterns
@@ -8691,7 +8702,7 @@ function generateStatusPageOutput(){
   } else if(status==='identified'){
     body='We have identified the cause of the issue affecting '+svc+'. Our engineering team is working on a fix. '+impact+String.fromCharCode(10,10)+'What we know: [Brief plain-language description of cause]'+String.fromCharCode(10,10)+'Workaround: '+(wa||'None currently available.')+String.fromCharCode(10,10)+'Estimated resolution: [Time or update frequency]'+String.fromCharCode(10,10)+'We apologise for any inconvenience.';
   } else {
-    body='We are pleased to confirm that the issue affecting '+svc+' has been resolved as of '+now+'.'+String.fromCharCode(10,10)+'All services are now operating normally. If you continue to experience issues, please clear your cache or try again in a few minutes.'+String.fromCharCode(10,10)+'We apologise for the disruption this caused. A full post-incident review will be conducted and we will share key learnings as appropriate.';
+    body='We are pleased to confirm that the issue affecting '+svc+' was resolved at '+new Date(resolved).toLocaleString('en-GB')+'.'+String.fromCharCode(10,10)+'All services are now operating normally. If you continue to experience issues, please clear your cache or try again in a few minutes.'+String.fromCharCode(10,10)+'We apologise for the disruption this caused. A full post-incident review will be conducted and we will share key learnings as appropriate.';
   }
 
   var NL=String.fromCharCode(10);
@@ -12506,6 +12517,7 @@ function welcomeChoice(choice){
   else if(choice==='customer')startCustomerMode();
   else if(choice==='p1')startFastTrack();
   else if(choice==='explore'){obRestart();}
+  else if(choice==='simple')setMode('lite');
   // Any other choice means the tour was not wanted: do not open it on the next visit. The ? button still starts it.
   if(choice!=='explore'){try{localStorage.setItem(OB_KEY,'1');}catch(e){}}
   // 'skip' — do nothing, show tool
@@ -16682,7 +16694,7 @@ function setRiskFactor(fieldId, value, btn){
 
 // ── COPY ALL OUTPUTS ──────────────────────────────────────────
 function copyAllOutputs(btn){
-  var ids=['sn_out','jira_bug_out','jira_story_out','conf_out','prob_out','cr_out','rca_report_out'];
+  var ids=['sn_out','jira_bug_out','jira_story_out','conf_out','prob_out','cr_out','rca_report_out','status_page_out'];
   var parts=[];
   var labels={
     sn_out:'SERVICENOW INCIDENT RECORD',
@@ -16691,7 +16703,8 @@ function copyAllOutputs(btn){
     conf_out:'CONFLUENCE POST-INCIDENT REVIEW',
     prob_out:'SERVICENOW PROBLEM RECORD',
     cr_out:'SERVICENOW CHANGE REQUEST',
-    rca_report_out:'RCA REPORT'
+    rca_report_out:'RCA REPORT',
+    status_page_out:'STATUS PAGE UPDATE'
   };
   ids.forEach(function(id){
     var el=document.getElementById(id);
@@ -17846,7 +17859,7 @@ function toggleSanitise(active){
   _sanitiseActive=active;
   var note=document.getElementById('sanitiseNote');
   if(note)note.style.display=active?'inline':'none';
-  var ids=['sn_out','jira_bug_out','jira_story_out','conf_out','prob_out','cr_out','rca_report_out'];
+  var ids=['sn_out','jira_bug_out','jira_story_out','conf_out','prob_out','cr_out','rca_report_out','status_page_out'];
   if(active){
     ids.forEach(function(id){
       var el=document.getElementById(id);
@@ -18207,7 +18220,7 @@ window.addEventListener('load',()=>{
 </div>
 
 <!-- INCIDENT TEMPLATES QUICK-ACCESS (in session bar) -->
-<div id="templatePickerPanel" style="display:none;position:fixed;top:calc(var(--nav-h)+44px+4px);
+<div id="templatePickerPanel" style="display:none;position:fixed;top:calc(var(--nav-h) + 44px + 4px);
   left:50%;transform:translateX(-50%);z-index:550;background:var(--surface);
   border:1px solid var(--border);border-radius:10px;padding:16px;min-width:580px;
   max-width:760px;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
@@ -18483,6 +18496,9 @@ window.addEventListener('load',()=>{
         <div class="changelog-item">Alert import: Dynatrace, Datadog, New Relic, Grafana and PagerDuty default payloads now load correctly</div>
         <div class="changelog-item">Change Request record now appears on the outputs screen, with its risk score shown out of 120</div>
         <div class="changelog-item">RCA Report now appears on the outputs screen</div>
+        <div class="changelog-item">Status Page Update now appears on the outputs screen and is included when you copy, download or sanitise outputs</div>
+        <div class="changelog-item">The Simple issue choice on the welcome screen now turns on Lite Mode</div>
+        <div class="changelog-item">Lite Mode no longer hides the Sessions bar behind the menu</div>
         <div class="changelog-item">Guided tour no longer opens over the welcome screen. Choose the explore option or press ? to start it</div>
         <div class="changelog-item">Weekly monitor: matches whole words in headlines, reports a source that returns nothing as an error, and links each notice to its own source</div>
       </div>

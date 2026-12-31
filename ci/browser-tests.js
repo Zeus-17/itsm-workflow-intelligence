@@ -402,7 +402,7 @@ async function alertImportTests(browser, base) {
 // ITSM only: the guided change form reaches the outputs screen as a readable record.
 async function changeRecordTests(browser, base) {
   if (TOOL !== 'itsm') return;
-  const NAME = BROWSER + ' / generated records (change request and RCA report shown, risk out of 120, incident fields)', t0 = Date.now();
+  const NAME = BROWSER + ' / generated records (change request, RCA report and status page shown, risk out of 120, incident fields)', t0 = Date.now();
   const ctx = await browser.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage();
   try {
     await page.goto(base + '/' + TOOL_HTML); await page.waitForTimeout(1200);
@@ -418,12 +418,21 @@ async function changeRecordTests(browser, base) {
       want('rca_report_out', 'ROOT CAUSE ANALYSIS REPORT'); want('rca_report_out', 'Pool limit too low');
       if (!document.getElementById('rca_report_out').closest('#stage7')) out.push('RCA report is not on the outputs screen');
       if (!document.getElementById('rca_report_out').closest('.accordion-body').classList.contains('open')) out.push('regenerating the RCA report does not open it');
+      const status = (v) => { put('t1_users', v.users || '0'); put('i_diagnosis', v.diagnosis || ''); put('rca_rootcause', v.cause || ''); put('i_resolved', v.resolved || ''); regenSection('status'); return document.getElementById('status_page_out').textContent; };
+      const says = (v, yes, no) => { const s = status(v); if (!s.includes(yes)) out.push('status page is missing: ' + yes); if (no && s.includes(no)) out.push('status page wrongly says: ' + no); };
+      says({ diagnosis: 'Possible pool exhaustion' }, 'Status: Investigating', 'users may be affected');
+      says({ users: '4' }, 'A large number of users', 'All users'); says({ users: '5' }, 'All users are affected.'); says({ users: '1' }, 'A small number of users');
+      says({ cause: 'Pool limit too low' }, 'Status: Issue Identified'); says({ resolved: '2026-01-02T03:04' }, 'was resolved at 02/01/2026, 03:04');
+      if (!document.getElementById('status_page_out').closest('#stage7')) out.push('status page update is not on the outputs screen');
+      put('t1_service', 'host 10.1.2.3'); regenSection('all'); toggleSanitise(true);
+      ['sn_out', 'jira_bug_out', 'jira_story_out', 'conf_out', 'prob_out', 'cr_out', 'rca_report_out', 'status_page_out'].forEach((id) => { if (document.getElementById(id).textContent.includes('10.1.2.3')) out.push(id + ' is not sanitised'); });
+      toggleSanitise(false); want('status_page_out', '10.1.2.3');
       if (!document.getElementById('cr_out').closest('#stage7')) out.push('change record is not on the outputs screen');
       want('sn_out', 'Target priority: 2 - High'); if (document.getElementById('sn_out').textContent.includes('[severity]: P')) out.push('P rating written to the ServiceNow severity field');
       if (document.getElementById('scr_pir_required').value !== 'yes_recommended') out.push('normal change review default is ' + document.getElementById('scr_pir_required').value);
       return out;
     });
-    note(!bad.length, NAME, bad.join('; ') || 'change, RCA and incident records read back correctly', (Date.now() - t0) / 1000);
+    note(!bad.length, NAME, bad.join('; ') || 'change, RCA, status page and incident records read back correctly', (Date.now() - t0) / 1000);
   } catch (e) { note(false, NAME, e.message); } finally { await ctx.close(); }
 }
 
@@ -441,12 +450,23 @@ async function firstVisitTests(browser, base) {
       await page.locator('#welcomeOverlay [onclick="welcomeChoice(\'' + choice + '\')"]').first().click(); await page.waitForTimeout(400);
       await check('after choosing', choice === 'explore' ? 'closed/open' : 'closed/closed');
       if (choice === 'explore') { for (let i = 0; i < 10; i++) { await page.locator('#obNext').click(); await page.waitForTimeout(250); } await check('after finishing the tour', 'closed/closed'); }
+      const lite = await page.evaluate(() => document.body.classList.contains('lite-mode-body'));
+      if (lite !== (choice === 'simple')) bad.push(choice + ': Lite Mode is ' + (lite ? 'on' : 'off'));
+      if (choice === 'simple') {
+        const gap = await page.evaluate(() => { scrollTo(0, 0); const y = (id, side) => document.getElementById(id).getBoundingClientRect()[side]; return [y('liteModeBanner', 'top') - y('navRail', 'bottom'), y('sessionPicker', 'top') - y('liteModeBanner', 'bottom')]; });
+        if (gap[0] < -1 || gap[1] < 0) bad.push('Lite Mode layout overlaps: menu to banner ' + gap[0] + ', banner to Sessions ' + gap[1]);
+        await page.locator('#t1_observation').fill('Statements will not download'); await page.locator('#t1_service').fill('Statements'); await page.locator('#sevP3').click();
+        await page.locator('#liteSkipBtn').click(); await page.waitForTimeout(500);
+        const go = page.locator('#preflightModal button', { hasText: /generate|continue|proceed/i }).first(); if (await go.isVisible()) await go.click(); await page.waitForTimeout(600);
+        const seen = await page.evaluate(() => [...document.querySelectorAll('#outputAccordion .output-content')].filter((e) => e.offsetParent).map((e) => e.id + (e.textContent.includes('Statements') ? '' : ' (empty)')).join());
+        if (seen !== 'sn_out') bad.push('Lite Mode outputs shown: ' + (seen || 'none'));
+      }
       await page.reload(); await page.waitForTimeout(1200);
       await check('next visit', 'closed/closed');
       if (choice === 'skip') { await page.locator('[onclick="obRestart()"]').click(); await page.waitForTimeout(400); await check('after pressing ?', 'closed/open'); }
     } catch (e) { bad.push(choice + ': ' + e.message.split('\n')[0]); } finally { await ctx.close(); }
   }
-  note(!bad.length, NAME, bad.join('; ') || 'all 6 welcome choices behave', (Date.now() - t0) / 1000);
+  note(!bad.length, NAME, bad.join('; ') || 'all 6 welcome choices behave, and Simple reaches a ServiceNow record in Lite Mode', (Date.now() - t0) / 1000);
 }
 
 async function fileTests(browser) {
