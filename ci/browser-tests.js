@@ -411,6 +411,7 @@ async function changeRecordTests(browser, base) {
       put('t1_service', 'Payments'); put('t1_observation', '503 errors'); put('cr_shortdesc', 'Resize pool'); put('cr_tech_approver', 'A Smith'); put('cr_tech_approver_date', '2027-01-05');
       setSev('P2');
       const top = ['rf_blast', 'rf_complexity', 'rf_rollback', 'rf_testing', 'rf_history', 'rf_timing'].reduce((n, id) => n + Math.max(...[...document.getElementById(id).options].map((o) => +o.value || 0)), 0);
+      document.querySelectorAll('[id^="rf_"]').forEach((e) => { e.selectedIndex = 1; });
       if (top !== 120) out.push('risk factors add up to ' + top + ', not 120');
       regenSection('change');
       want('cr_out', '[short_description]: Resize pool'); want('cr_out', '/120)'); want('cr_out', 'A Smith (2027-01-05)');
@@ -563,6 +564,30 @@ async function restoreTests(browser, base) {
   note(!bad.length, NAME, bad.join('; ') || count + ' fields and all logs came back', (Date.now() - t0) / 1000);
 }
 
+// ITSM only: suggested times follow the wall clock in any time zone, and every stage fits a phone.
+async function clockAndLayoutTests(browser, base) {
+  if (TOOL !== 'itsm') return;
+  const NAME = BROWSER + ' / local times and phone layout', t0 = Date.now(), bad = [];
+  for (const timezoneId of ['Asia/Tokyo', 'America/New_York']) {
+    const ctx = await browser.newContext({ serviceWorkers: 'block', timezoneId, viewport: { width: 390, height: 844 } }), page = await ctx.newPage();
+    page.on('pageerror', (e) => bad.push('page error: ' + e.message));
+    try {
+      await page.goto(base + '/' + TOOL_HTML); await page.waitForTimeout(1200); await page.evaluate(() => welcomeChoice('skip'));
+      const r = await page.evaluate(() => {
+        ['ft_mim', 'ft_service', 'ft_users', 'ft_what', 'ft_workaround'].forEach((id) => { document.getElementById(id).value = 'Payments down'; });
+        generateFastTrack(); const off = (id) => Math.round((Date.now() - new Date(document.getElementById(id).value)) / 60000);
+        return { started: off('i_started'), detected: off('t1_detected'), declared: off('mi_declared'), breach: incidentSLABreach() };
+      });
+      if ([r.started, r.detected, r.declared].some((m) => !(m >= 0 && m <= 2)) || r.breach !== 'No') bad.push(timezoneId + ' Fast Track times: ' + JSON.stringify(r));
+      const wide = await page.evaluate(async () => { const out = []; for (let n = 1; n <= 6; n++) { goToStage(n); await new Promise((ok) => setTimeout(ok, 200)); const o = document.documentElement.scrollWidth - document.documentElement.clientWidth; if (o > 0) out.push('stage ' + n + ' by ' + o); } return out; });
+      if (wide.length) bad.push('wider than a phone: ' + wide);
+      const facts = await page.evaluate(() => { document.querySelectorAll('[id^="rf_"]').forEach((e) => { e.selectedIndex = 0; }); document.getElementById('tc_environment').value = ''; regenSection('all'); const a = document.getElementById('cr_out').textContent, b = document.getElementById('jira_bug_out').textContent; document.querySelectorAll('[id^="rf_"]').forEach((e) => { e.selectedIndex = 1; }); regenSection('change'); return [/\[risk\]: Not assessed \(6 of 6/.test(a) && !/Risk: Low/.test(a), !b.includes('[Environment]: Production'), /\[risk\]: Low \(score/.test(document.getElementById('cr_out').textContent)]; });
+      if (facts.includes(false)) bad.push('unscored risk, environment, scored risk: ' + facts);
+    } catch (e) { bad.push(timezoneId + ': ' + e.message.split('\n')[0]); } finally { await ctx.close(); }
+  }
+  note(!bad.length, NAME, bad.join('; ') || 'two time zones and six stages at 390px checked', (Date.now() - t0) / 1000);
+}
+
 async function fileTests(browser) {
   const ctx = await browser.newContext(), page = await ctx.newPage();
   const errors = [], requests = new Set(), failed = [];
@@ -614,7 +639,7 @@ async function fileTests(browser) {
   console.log('browser: ' + BROWSER + ' ' + browser.version() + '  tool: ' + TOOL + '  repo: ' + REPO);
   let srv = null;
   try {
-    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); await alertImportTests(browser, origin); await changeRecordTests(browser, origin); await firstVisitTests(browser, origin); await incidentJourneyTests(browser, origin); await restoreTests(browser, origin); }
+    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); await alertImportTests(browser, origin); await changeRecordTests(browser, origin); await firstVisitTests(browser, origin); await incidentJourneyTests(browser, origin); await restoreTests(browser, origin); await clockAndLayoutTests(browser, origin); }
     if (ONLY === 'all' || ONLY === 'file') await fileTests(browser);
   } finally { await browser.close(); if (srv) srv.close(); }
   const failed = results.filter((r) => !r.ok);

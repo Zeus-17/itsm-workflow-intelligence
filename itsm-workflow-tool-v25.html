@@ -391,9 +391,12 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14
 .cab-checklist{display:flex;flex-direction:column;gap:6px;}
 .cab-check-item{display:flex;align-items:flex-start;gap:9px;padding:6px 8px;background:var(--surface);border-radius:5px;}
 .cab-check-item input[type=checkbox]{margin-top:2px;accent-color:var(--accent);flex-shrink:0;}
+.cab-check-item>div{flex:1;min-width:0;}
+.cab-check-item input[type=checkbox]{width:auto;}
 .cab-check-label{font-size:12px;color:var(--text);flex:1;}
 .cab-check-sub{font-size:10px;color:var(--text2);margin-top:2px;}
 .approval-matrix{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;}
+@media(max-width:600px){.approval-matrix{grid-template-columns:1fr;}}
 .approver-card{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px;}
 .approver-role{font-size:10px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.07em;font-family:var(--mono);margin-bottom:5px;}
 .approver-card input{font-size:12px;padding:5px 7px;width:100%;}
@@ -417,6 +420,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14
 .cl-label{font-size:9px;color:var(--text3);text-align:center;font-family:var(--mono);}
 .cl-line{flex:1;height:2px;background:var(--border);min-width:20px;margin-bottom:20px;}
 .cl-line.done{background:var(--green);}
+@media(max-width:600px){.cl-step{min-width:0;flex:0 1 auto;}.cl-label{font-size:9px;}.cl-line{min-width:3px;}}
 .ecab-panel{background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.25);border-radius:8px;padding:14px;display:none;}
 .ecab-panel.show{display:block;}
 .ecab-title{font-size:13px;font-weight:600;color:var(--red);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
@@ -5677,13 +5681,13 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       <div class="field-error-msg" id="err_impl">Implementation plan is required</div>
     </div>
     <div class="form-group" style="margin-top:10px">
-      <label>Post-deployment validation steps <span class="req">*</span> <span style="font-size:10px;color:var(--text3)">[ServiceNow: test_plan]</span>
+      <label>Post-deployment validation steps
         <span class="tooltip-wrap"><span class="tooltip-icon">?</span><span class="tooltip-box">These are the checks you run immediately after implementation to confirm the change was successful before declaring the change window complete. Different from smoke tests — validation steps confirm the change itself worked. Smoke tests confirm the wider service is healthy.</span></span>
       </label>
       <textarea id="cr_postcheck" placeholder="Immediate validation steps after implementation:&#10;1. Confirm [service/process] is responding on [endpoint/port]&#10;2. Check [specific log] shows no errors for 5 minutes&#10;3. Verify [metric] has returned to normal baseline&#10;4. Confirm [downstream service] is unaffected" rows="4" oninput="autosave()"></textarea>
     </div>
     <div class="form-group" style="margin-top:10px">
-      <label>Smoke tests and acceptance criteria <span class="req">*</span>
+      <label>Smoke tests and acceptance criteria <span class="req">*</span> <span style="font-size:10px;color:var(--text3)">[ServiceNow: test_plan]</span>
         <span class="tooltip-wrap"><span class="tooltip-icon">?</span><span class="tooltip-box">Smoke tests validate that the broader service is working correctly after the change — not just that the change itself executed. Acceptance criteria define what "success" looks like. The change is not complete until acceptance criteria are met and signed off.</span></span>
       </label>
       <textarea id="cr_test" placeholder="Service-level validation:&#10;- [Key user journey] tested and working: PASS/FAIL&#10;- Error rate within normal threshold (< X%): PASS/FAIL&#10;- Response time within SLA (< Xms P95): PASS/FAIL&#10;- No new alerts or monitoring exceptions: PASS/FAIL&#10;&#10;Change is approved as complete when all criteria above show PASS." rows="5" oninput="autosave()"></textarea>
@@ -6145,6 +6149,8 @@ function goToStage(n){
   const miBanner=document.getElementById('majorIncidentBanner');
   if(miBanner) miBanner.style.display=(n===2&&isMajorIncident)?'flex':'none';
   if(n===3&&!isMajorIncident){goToStage(4);return;}
+  // Suggest now as the declaration time, but not for an incident that is already over
+  if(n===3&&!g('mi_declared')&&!g('i_resolved'))document.getElementById('mi_declared').value=localISO(new Date()).slice(0,16);
   if(n===2){setTimeout(applyOrgMemory,100);}
   if(n===5){prefillRCA();}
   if(n===6){prefillCRFields();}
@@ -6617,6 +6623,9 @@ function charCount(el,max,counterId){
 }
 
 // ── AUTO-SAVE ────────────────────────────────────────────────
+// Date and time as the clock on the wall shows it, in the format date boxes expect. toISOString alone gives UTC,
+// which is an hour behind during British Summer Time.
+function localISO(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString();}
 let saveTimer=null;
 function autosave(){
   clearTimeout(saveTimer);
@@ -6809,7 +6818,7 @@ function generateMIOutputs(){
   const mgr=g('mi_manager')||'[MIM Name]';
   const bridge=g('mi_bridge')||'[Bridge details]';
   const freq=g('mi_frequency')||'Every 30 minutes';
-  const declared=g('mi_declared')?new Date(g('mi_declared')).toLocaleString('en-GB'):now();
+  const declared=g('mi_declared')?new Date(g('mi_declared')).toLocaleString('en-GB'):'[Declaration time]';
   const obs=g('t1_observation')||'[Observation]';
   const desc=g('i_desc')||'[Description]';
   const diagnosis=g('i_diagnosis')||'[Initial diagnosis]';
@@ -7135,7 +7144,7 @@ Generated by ITSM Workflow Intelligence Tool v25 — https://zeus-17.github.io/i
 [Priority]: ${jiraPriority}
 [Labels]: incident, ${sev.toLowerCase()}, ${isMajorIncident?'major-incident, ':''}${cat.toLowerCase().replace(/\s/g,'-')}
 [Components]: ${svc}
-[Environment]: Production
+[Environment]: ${g('tc_environment')||'[Environment]'}
 [Linked Issues]: ServiceNow INC[NUMBER]
 
 DESCRIPTION
@@ -7677,6 +7686,7 @@ function applySavedIncident(data,olderLogs){
   _regTriageLast=g('t1_regulatory')||'0';updateScore();calcMTTR();
   applyIncidentLogs(data.logs||olderLogs);
   startSLAClock();
+  refreshCharCounts();
 }
 
 function loadSelectedSession(){
@@ -7721,6 +7731,7 @@ function resetIncidentCarryover(){
   document.querySelectorAll('#afterActionModal textarea').forEach(el=>{el.value='';});
   ['itsm_afteraction','itsm_decisions'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
 }
+function refreshCharCounts(){charCount(document.getElementById('t1_observation'),500,'cc_obs');charCount(document.getElementById('i_shortdesc'),160,'cc_sd');}
 function clearAllNoConfirm(){
   localStorage.removeItem('itsm_session');
   document.querySelectorAll('input,textarea').forEach(el=>{
@@ -7729,7 +7740,7 @@ function clearAllNoConfirm(){
   });
   // Back to each list's own default, which is not always the first option
   document.querySelectorAll('select').forEach(el=>{el.selectedIndex=Math.max(0,[...el.options].findIndex(o=>o.defaultSelected));});
-  resetIncidentCarryover();
+  resetIncidentCarryover();refreshCharCounts();
   try{resetChangeState();}catch(e){} // risk factors to 0, standalone buttons in step, lifecycle back to Draft
   selectedSev='';isMajorIncident=false;
   ['P1','P2','P3','P4'].forEach(s=>{const el=document.getElementById('sev'+s);if(el)el.classList.remove('selected');});
@@ -8236,7 +8247,7 @@ Next update: Every 15 minutes until resolved`;
   document.getElementById('t1_observation').value=what;
   document.getElementById('t1_service').value=svc;
   document.getElementById('t1_detection').value='Automated monitoring alert';
-  document.getElementById('t1_detected').value=new Date().toISOString().slice(0,16);
+  document.getElementById('t1_detected').value=localISO(new Date()).slice(0,16);
   document.getElementById('t1_users').value='5'; // All users
   document.getElementById('t1_business').value='5'; // Complete outage
   document.getElementById('t1_workaround').value='2'; // No workaround
@@ -8247,9 +8258,9 @@ Next update: Every 15 minutes until resolved`;
   document.getElementById('i_workaround').value=wa;
   document.getElementById('i_urgency').value='1';
   document.getElementById('i_impact').value='1';
-  document.getElementById('i_started').value=new Date().toISOString().slice(0,16);
+  document.getElementById('i_started').value=localISO(new Date()).slice(0,16);
   document.getElementById('mi_manager').value=mim;
-  document.getElementById('mi_declared').value=new Date().toISOString().slice(0,16);
+  document.getElementById('mi_declared').value=localISO(new Date()).slice(0,16);
   setSev('P1');
   isMajorIncident=true;
   updateScore();
@@ -9027,7 +9038,7 @@ function startRetroMode(){
   clearAllNoConfirm();
   goToStage(1);
   // Pre-set timestamps to indicate this is a past incident
-  var yesterday=new Date(Date.now()-86400000).toISOString().slice(0,16);
+  var yesterday=localISO(new Date(Date.now()-86400000)).slice(0,16);
   var el=document.getElementById('t1_detected');
   if(el)el.value=yesterday;
   var is=document.getElementById('i_started');
@@ -9304,7 +9315,7 @@ var trainingScenarios={
   payment_p1:{
     t1_observation:'Multiple users reporting complete failure to process card payments on mobile banking app. Error code 503 from payment gateway. Monitoring alert fired at 14:32. Approximately 45,000 users affected. Revenue impact estimated at £12,000 per minute.',
     t1_detection:'Automated monitoring alert',
-    t1_detected:new Date(Date.now()-3600000).toISOString().slice(0,16),
+    t1_detected:localISO(new Date(Date.now()-3600000)).slice(0,16),
     t1_reporter:'Dynatrace APM / NOC Team',
     t1_service:'Mobile Banking Payment Gateway',
     t1_users:'5',t1_business:'5',t1_workaround:'2',t1_duration:'2',t1_regulatory:'4',t1_recurring:'0',
@@ -9327,7 +9338,7 @@ var trainingScenarios={
   auth_p2:{
     t1_observation:'Users reporting intermittent login failures on mobile and web. SSO provider Okta returning 429 rate limit errors. Approximately 30% of login attempts failing. Partial workaround: users can retry after 60 seconds.',
     t1_detection:'User report / service desk',
-    t1_detected:new Date(Date.now()-5400000).toISOString().slice(0,16),
+    t1_detected:localISO(new Date(Date.now()-5400000)).slice(0,16),
     t1_reporter:'Service Desk — 12 calls in 20 minutes',
     t1_service:'Customer Authentication Service / Okta SSO',
     t1_users:'3',t1_business:'3',t1_workaround:'1',t1_duration:'2',t1_regulatory:'2',t1_recurring:'2',
@@ -9350,7 +9361,7 @@ var trainingScenarios={
   deploy_p3:{
     t1_observation:'Following deployment of Account Management v3.2.1 at 09:00, customer account summary page showing incorrect balance formatting for some accounts. Affecting approximately 450 users with multi-currency accounts. Core balance data is correct — display formatting only.',
     t1_detection:'Engineering team identified',
-    t1_detected:new Date(Date.now()-7200000).toISOString().slice(0,16),
+    t1_detected:localISO(new Date(Date.now()-7200000)).slice(0,16),
     t1_reporter:'QA Team — post-deployment monitoring',
     t1_service:'Account Management Service — Balance Display',
     t1_users:'2',t1_business:'2',t1_workaround:'1',t1_duration:'2',t1_regulatory:'0',t1_recurring:'0',
@@ -9371,7 +9382,7 @@ var trainingScenarios={
   db_p2:{
     t1_observation:'Database replication lag on reporting cluster exceeding 45 minutes. No customer-facing impact yet but business intelligence reports are showing stale data. Risk of breaching reporting SLA within 2 hours if not resolved.',
     t1_detection:'Automated monitoring alert',
-    t1_detected:new Date(Date.now()-4800000).toISOString().slice(0,16),
+    t1_detected:localISO(new Date(Date.now()-4800000)).slice(0,16),
     t1_reporter:'Datadog — DB replication lag alert',
     t1_service:'Reporting Database Cluster / Business Intelligence Platform',
     t1_users:'2',t1_business:'3',t1_workaround:'0',t1_duration:'2',t1_regulatory:'0',t1_recurring:'2',
@@ -9393,7 +9404,7 @@ var trainingScenarios={
   service_review:{_is_reporting:true,_scenario_note:'Navigate to Reporting in the nav rail. Explore the RAG dashboard, 35-check pattern analysis engine and executive narrative. Try switching between the four narrative styles.'},
   emergency_change:{
     t1_observation:'Emergency patch required: CVE-2024-44000 (CVSS 9.8) remote code execution in payment gateway middleware. Vendor patch tested in pre-production. Estimated downtime 20 minutes. FCA operational resilience obligation.',
-    t1_detection:'Security Operations',t1_detected:new Date(Date.now()-1800000).toISOString().slice(0,16),
+    t1_detection:'Security Operations',t1_detected:localISO(new Date(Date.now()-1800000)).slice(0,16),
     t1_reporter:'Security Operations',t1_service:'Payment Gateway Middleware',
     t1_users:'2',t1_business:'4',t1_workaround:'3',t1_duration:'1',t1_regulatory:'5',t1_recurring:'0',
     t1_inctype:'security',
@@ -9409,7 +9420,7 @@ var trainingScenarios={
   },
   data_breach_p1:{
     t1_observation:'Customer PII exposed: database backup found on public S3 bucket. Approx 12,000 records including name, email, partial account number. Internal scan discovered at 09:14. Bucket access revoked 09:22. ICO 72-hour window expires 18:14 today.',
-    t1_detection:'Internal security scan',t1_detected:new Date(Date.now()-2700000).toISOString().slice(0,16),
+    t1_detection:'Internal security scan',t1_detected:localISO(new Date(Date.now()-2700000)).slice(0,16),
     t1_reporter:'Security Operations',t1_service:'Customer Data Platform',
     t1_users:'5',t1_business:'5',t1_workaround:'2',t1_duration:'3',t1_regulatory:'5',t1_recurring:'0',
     t1_inctype:'security',
@@ -9479,7 +9490,7 @@ function loadScenario(key){
 
   // Set start time
   var started=document.getElementById('i_started');
-  if(started&&!started.value)started.value=new Date(Date.now()-3600000).toISOString().slice(0,16);
+  if(started&&!started.value)started.value=localISO(new Date(Date.now()-3600000)).slice(0,16);
 
   // Show training banner
   var existing=document.getElementById('trainingBanner');
@@ -10765,12 +10776,12 @@ var clSteps=['cl_draft','cl_assess','cl_cab','cl_approve','cl_implement','cl_rev
 var clLines=['cll_1','cll_2','cll_3','cll_4','cll_5'];
 var clLabels=['Draft','Assess','Authorise','Approved','Implement','PIR / Close'];
 var clNotes=[
-  'Draft — complete all sections and advance when ready',
-  'Assessment — risk scoring and approvers identified',
-  'Authorise — submitted, awaiting the change authority (which may be a CAB)',
-  'Approved — authorisation received, ready for implementation',
-  'Implementation — change in progress, validation underway',
-  'PIR / Closed — post-implementation review complete, record closed'
+  'complete all sections and advance when ready',
+  'risk scoring and approvers identified',
+  'submitted, awaiting the change authority (which may be a CAB)',
+  'authorisation received, ready for implementation',
+  'change in progress, validation underway',
+  'post-implementation review complete, record closed'
 ];
 
 function advanceChangeLifecycle(){
@@ -11032,7 +11043,10 @@ function generateCROutput(){
   var type=g2('cr_type')||'Normal';
   var factors=['rf_blast','rf_complexity','rf_rollback','rf_testing','rf_history','rf_timing'];
   var riskTotal=factors.reduce(function(acc,id){return acc+(parseInt(document.getElementById(id)?.value)||0);},0);
+  // A factor left at Select... must not read as low risk
+  var unsetFactors=readFactorSelects(factors,/^select/i).filter(function(f){return f.unset;}).length;
   var riskLevel=riskTotal<=30?'Low':riskTotal<=60?'Medium':'High';
+  var riskText=unsetFactors?'Not assessed ('+unsetFactors+' of 6 factors not set)':riskLevel+' (score: '+riskTotal+'/120)';
   var isEmergency=type.toLowerCase().includes('emergency');
   var cabStatus=[
     'Risk assessment complete','Technical peer review done','Rollback tested in pre-prod',
@@ -11052,7 +11066,7 @@ function generateCROutput(){
     'CHANGE OVERVIEW'+NL+'-'.repeat(30)+NL+
     '[short_description]: '+g2('cr_shortdesc')+NL+
     '[type]: '+type+NL+'[category]: '+g2('cr_category')+NL+
-    '[risk]: '+riskLevel+' (score: '+riskTotal+'/120)'+NL+
+    '[risk]: '+riskText+NL+
     '[assigned_to]: '+g2('cr_lead')+NL+
     '[u_change_manager]: '+g2('cr_manager')+NL+
     '[cmdb_ci]: '+g2('cr_ci')+NL+
@@ -11064,7 +11078,7 @@ function generateCROutput(){
     'Incident: '+g2('cr_incident')+' (set [rfc] on the incident to this change)'+NL+NL+
     'BUSINESS JUSTIFICATION'+NL+'-'.repeat(30)+NL+g2('cr_justification')+NL+NL+
     'RISK ASSESSMENT'+NL+'-'.repeat(30)+NL+
-    'Overall Risk: '+riskLevel+' ('+riskTotal+'/120)'+NL+
+    'Overall Risk: '+riskText+NL+
     'Factor scores — Blast radius: '+(parseInt(document.getElementById('rf_blast')?.value)||0)+
     ' | Complexity: '+(parseInt(document.getElementById('rf_complexity')?.value)||0)+
     ' | Reversibility: '+(parseInt(document.getElementById('rf_rollback')?.value)||0)+
@@ -11122,7 +11136,7 @@ function startCustomerMode(){
   if(cs)cs.classList.add('active');
   // Set reported time to now
   var rt=document.getElementById('cust_reported_time');
-  if(rt&&!rt.value)rt.value=new Date().toISOString().slice(0,16);
+  if(rt&&!rt.value)rt.value=localISO(new Date()).slice(0,16);
   // Timeline logged when customer data is transferred, not on entering the form
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -11214,7 +11228,7 @@ function transferCustomerToTriage(){
   if(sdEl&&!sdEl.value&&svc)sdEl.value='Customer reported: '+svc+' issue'+(rawDesc?' — '+rawDesc.substring(0,80):'');
 
   // Create initial reassignment entry for Service Desk
-  var raTime=g('cust_reported_time')||new Date().toISOString().slice(0,16);
+  var raTime=g('cust_reported_time')||localISO(new Date()).slice(0,16);
   reassignLog.push({
     id:Date.now(),
     from:'Customer',
@@ -11303,7 +11317,7 @@ function openAddReassignForm(){
   }
   // Pre-fill time
   var timeEl=document.getElementById('ra_time');
-  if(timeEl&&!timeEl.value)timeEl.value=new Date().toISOString().slice(0,16);
+  if(timeEl&&!timeEl.value)timeEl.value=localISO(new Date()).slice(0,16);
 }
 
 function closeAddReassignForm(){
@@ -11333,7 +11347,7 @@ function saveReassignment(){
   if(!to){showToast('Please specify the team or person receiving this incident.','warn');return;}
   var from=(document.getElementById('ra_from')?.value||'').trim();
   var reason=document.getElementById('ra_reason')?.value||'complete';
-  var time=document.getElementById('ra_time')?.value||new Date().toISOString().slice(0,16);
+  var time=document.getElementById('ra_time')?.value||localISO(new Date()).slice(0,16);
   var done=(document.getElementById('ra_done')?.value||'').trim();
   var handoff=(document.getElementById('ra_handoff')?.value||'').trim();
   var slaOwner=document.getElementById('ra_sla_owner')?.value||'new';
@@ -11564,13 +11578,13 @@ function setReportMode(mode, btn){
     var now = new Date();
     if(mode === 'weekly'){
       var weekAgo = new Date(now - 7*24*60*60*1000);
-      setDefaultDates(weekAgo.toISOString().slice(0,10), now.toISOString().slice(0,10));
+      setDefaultDates(localISO(weekAgo).slice(0,10), localISO(now).slice(0,10));
     } else if(mode === 'monthly'){
-      var firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0,10);
-      setDefaultDates(firstOfMonth, now.toISOString().slice(0,10));
+      var firstOfMonth = localISO(new Date(now.getFullYear(), now.getMonth(), 1)).slice(0,10);
+      setDefaultDates(firstOfMonth, localISO(now).slice(0,10));
     } else if(mode === 'quarterly'){
-      var qStart = new Date(now.getFullYear(), Math.floor(now.getMonth()/3)*3, 1).toISOString().slice(0,10);
-      setDefaultDates(qStart, now.toISOString().slice(0,10));
+      var qStart = localISO(new Date(now.getFullYear(), Math.floor(now.getMonth()/3)*3, 1)).slice(0,10);
+      setDefaultDates(qStart, localISO(now).slice(0,10));
     }
   }
   saveReportingState();
@@ -12313,7 +12327,7 @@ function exportReportingPack(){
   var blob = new Blob([lines.join(NL)],{type:'text/plain'});
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'service-review-'+reportingState.mode+'-'+new Date().toISOString().slice(0,10)+'.txt';
+  a.download = 'service-review-'+reportingState.mode+'-'+localISO(new Date()).slice(0,10)+'.txt';
   a.click();
   URL.revokeObjectURL(a.href);
 }
@@ -12571,7 +12585,7 @@ function exportExecutiveNarrative(){
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   var mode=reportingState.mode||'review';
-  a.download='executive-narrative-'+mode+'-'+new Date().toISOString().slice(0,10)+'.txt';
+  a.download='executive-narrative-'+mode+'-'+localISO(new Date()).slice(0,10)+'.txt';
   a.click();URL.revokeObjectURL(a.href);
 }
 
@@ -13359,7 +13373,7 @@ function detectMTTRTrend(){
     rollback_p2:{
       t1_observation:'Deployment of Checkout-Service v4.1.2 completed at 16:45. Within 10 minutes, error rate on checkout flow increased from 0.3% to 8.7%. Monitoring alert fired at 16:55. Engineering team initiated rollback to v4.1.1 at 17:02 but rollback pipeline failed — database migration in v4.1.2 cannot be automatically reversed. Approximately 12,000 users affected during checkout process.',
       t1_detection:'Automated monitoring alert — error rate threshold breach',
-      t1_detected:new Date(Date.now()-5400000).toISOString().slice(0,16),
+      t1_detected:localISO(new Date(Date.now()-5400000)).slice(0,16),
       t1_reporter:'Datadog Monitor — Checkout Error Rate',
       t1_service:'Checkout Service — Payment Flow',
       t1_users:'3',t1_business:'4',t1_workaround:'2',t1_duration:'2',t1_regulatory:'2',t1_recurring:'0',
@@ -13379,7 +13393,7 @@ function detectMTTRTrend(){
     pipeline_p3:{
       t1_observation:'Overnight batch processing job for daily transaction reconciliation failed at 02:14. Job processes 2.3 million records nightly and feeds regulatory reporting. Failure occurred at record 1,847,203 with a null pointer exception on a new merchant category code introduced in last week\'s data feed. Manual reconciliation possible but requires 4 hours of analyst time. Regulatory report due at 09:00.',
       t1_detection:'Automated job monitoring — failed job alert',
-      t1_detected:new Date(Date.now()-14400000).toISOString().slice(0,16),
+      t1_detected:localISO(new Date(Date.now()-14400000)).slice(0,16),
       t1_reporter:'Control-M job scheduler — RECON-DAILY-001 FAILED',
       t1_service:'Transaction Reconciliation Pipeline — Regulatory Reporting',
       t1_users:'1',t1_business:'3',t1_workaround:'1',t1_duration:'2',t1_regulatory:'3',t1_recurring:'0',
@@ -13399,7 +13413,7 @@ function detectMTTRTrend(){
     supplier_p2:{
       t1_observation:'Third-party identity verification provider KYC-API returning HTTP 503 on all verification requests since 09:23. Affects new customer onboarding flow — customers cannot complete identity checks to open accounts. Provider status page shows "Service Disruption — EMEA region". Estimated 340 new customer journeys blocked. Sales team reporting customer complaints. FCA regulated process.',
       t1_detection:'Synthetic monitoring — transaction failure alert',
-      t1_detected:new Date(Date.now()-7200000).toISOString().slice(0,16),
+      t1_detected:localISO(new Date(Date.now()-7200000)).slice(0,16),
       t1_reporter:'Synthetic monitoring — KYC-API health check',
       t1_service:'Customer Onboarding — KYC Identity Verification',
       t1_users:'3',t1_business:'3',t1_workaround:'1',t1_duration:'2',t1_regulatory:'3',t1_recurring:'1',
@@ -13509,7 +13523,7 @@ function navTo(dest){
     var crumb=document.getElementById('locationCrumb');
     if(crumb){crumb.textContent='Pick Up Existing Incident';crumb.classList.add('show');}
     var rt=document.getElementById('pu_assigned_time');
-    if(rt&&!rt.value)rt.value=new Date().toISOString().slice(0,16);
+    if(rt&&!rt.value)rt.value=localISO(new Date()).slice(0,16);
     window.scrollTo({top:0,behavior:'smooth'});
     return;
   }
@@ -13540,7 +13554,7 @@ function navTo(dest){
   } else if(dest==='customer'){
     document.getElementById('stage_customer')?.classList.add('active');
     var rt=document.getElementById('cust_reported_time');
-    if(rt&&!rt.value)rt.value=new Date().toISOString().slice(0,16);
+    if(rt&&!rt.value)rt.value=localISO(new Date()).slice(0,16);
   } else if(dest==='fasttrack'){
     startFastTrack();
     return; // startFastTrack handles its own display
@@ -13939,7 +13953,7 @@ function transferPickupToIncident(){
       from:fromTeam,
       to:document.getElementById('i_assigngroup')?.value||'Your team',
       reason:'routing',
-      time:assignedTime||new Date().toISOString().slice(0,16),
+      time:assignedTime||localISO(new Date()).slice(0,16),
       done:prevWork,
       handoff:'Incident '+incRef+' picked up from '+fromTeam,
       slaOwner:'new',
@@ -16469,7 +16483,7 @@ function exportSessionJSON(){
     var blob=new Blob([JSON.stringify(sessionData,null,2)],{type:'application/json'});
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
-    var ts=new Date().toISOString().slice(0,16).replace('T','_').replace(':','-');
+    var ts=localISO(new Date()).slice(0,16).replace('T','_').replace(':','-');
     a.download='itsm-session-'+ts+'.json';
     a.href=url;a.click();
     URL.revokeObjectURL(url);
@@ -17698,7 +17712,7 @@ function generatePreflightFindings(){
   if(diag&&diag.trim().length<20)
     findings.push(f('pf-warn','⚠️','Diagnosis is very brief ('+diag.trim().length+' characters)','A one-line diagnosis is insufficient for a structured incident record. Engineering and PIR reviewers need enough context to understand what was investigated.'));
   if(!ci)
-    findings.push(f('pf-warn','⚠️','Configuration item (CI) not specified','CI is a required field in ServiceNow. Without it, the incident cannot be linked to your CMDB. 4 output fields will show [CI].'));
+    findings.push(f('pf-warn','⚠️','Configuration item (CI) not specified','Without it, the incident is not linked to your CMDB. Some organisations make it mandatory. Outputs will show [CI].'));
   if(!assignGroup)
     findings.push(f('pf-warn','⚠️','Assignment group not set','The ServiceNow record will route incorrectly. The engineering team will not receive automatic notification.'));
   if(sev&&score>0){
@@ -18099,7 +18113,6 @@ buildPreChecks();
 if(typeof initNavigation==='function')initNavigation();
 if(typeof showWelcomeIfFirstTime==='function')showWelcomeIfFirstTime();
 if(typeof checkITSMVersionAndShowChangelog==='function')checkITSMVersionAndShowChangelog();
-document.getElementById('mi_declared').value=new Date().toISOString().slice(0,16);
 loadActions();
 loadCustomFields();
 wireKICheck();
@@ -18588,6 +18601,8 @@ window.addEventListener('load',()=>{
         <div class="changelog-item">Lite Mode no longer hides the Sessions bar behind the menu</div>
         <div class="changelog-item">Restore last and saved sessions now bring back the whole incident, including the timeline, decisions, reassignments and approval checklist</div>
         <div class="changelog-item">A new form opens blank instead of showing the last incident’s timeline</div>
+        <div class="changelog-item">Suggested dates and times use your local time, so Fast Track no longer starts an hour early in summer</div>
+        <div class="changelog-item">Unscored changes say “Not assessed” instead of low risk, and Jira shows the environment you chose</div>
         <div class="changelog-item">Typing in the observation box now saves and counts characters as it should</div>
         <div class="changelog-item">Urgency and impact start at values that match the severity you choose, instead of always 1</div>
         <div class="changelog-item">SLA clock stops at the resolved time, and every output now reports the same SLA result</div>
