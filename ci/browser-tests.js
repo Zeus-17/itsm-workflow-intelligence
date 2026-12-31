@@ -469,6 +469,58 @@ async function firstVisitTests(browser, base) {
   note(!bad.length, NAME, bad.join('; ') || 'all 6 welcome choices behave, and Simple reaches a ServiceNow record in Lite Mode', (Date.now() - t0) / 1000);
 }
 
+// ITSM only: one incident typed in from triage to outputs, then a second, with every output agreeing on the facts.
+async function incidentJourneyTests(browser, base) {
+  if (TOOL !== 'itsm') return;
+  const NAME = BROWSER + ' / one incident start to finish (outputs agree, nothing carries over)', t0 = Date.now(), bad = [];
+  const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1200, height: 900 } }), page = await ctx.newPage();
+  page.setDefaultTimeout(8000); page.on('pageerror', (e) => bad.push('page error: ' + e.message)); page.on('dialog', (d) => d.accept());
+  const fill = async (o) => { for (const [id, v] of Object.entries(o)) { const el = page.locator('#' + id); if (await el.evaluate((e) => e.tagName === 'SELECT')) await el.selectOption(v); else await el.fill(v); } };
+  const next = (stage, call) => page.locator(`#stage${stage} [onclick="${call}"]`).filter({ visible: true }).first().click();
+  const text = (id) => page.evaluate((i) => document.getElementById(i).textContent, id);
+  const want = async (id, ...all) => { const s = await text(id); for (const w of all) if (!s.includes(w)) bad.push(id + ' is missing: ' + w); };
+  const not = async (id, ...all) => { const s = await text(id); for (const w of all) if (s.includes(w)) bad.push(id + ' wrongly says: ' + w); };
+  try {
+    await page.goto(base + '/' + TOOL_HTML); await page.waitForTimeout(1200);
+    await page.locator('#welcomeOverlay [onclick="welcomeChoice(\'incident\')"]').first().click();
+    if (await page.locator('#cr_pir_required').inputValue() !== 'recommended') bad.push('clearing the form loses the review default');
+    await fill({ t1_observation: 'Card payments fail with HTTP 503', t1_detection: { index: 1 }, t1_detected: '2026-12-01T09:12', t1_service: 'Payment Gateway', t1_users: '4', t1_regulatory: '2' });
+    await page.locator('#sevP1').click(); await next(1, 'validateAndGoTo(2)');
+    if (!await page.locator('#sla_regulatory').isChecked() || !await page.locator('#sla_regulatory').isVisible()) bad.push('triage regulatory answer does not set a visible flag');
+    await fill({ i_shortdesc: 'Gateway returning 503', i_started: '2026-12-01T09:12', i_ack: '2026-12-01T09:16', i_resolved: '2026-12-01T10:42', i_desc: 'Card payments failing', i_ci: 'PAY-GW-PROD-01', i_assigngroup: 'Payments Support', i_diagnosis: 'Connection pool exhausted' });
+    await next(2, 'validateAndGoTo(3)'); await page.locator('#aa_q1').fill('ONLY-IN-FIRST'); await page.getByText('Save to PIR').click();
+    await fill({ mi_manager: 'Priya Shah' }); await next(3, 'generateMIOutputs()'); await next(3, 'goToStage(4)');
+    await fill({ pr_statement: 'Pool limit was halved', pr_incidents: 'INC0045678', pr_owner: 'Sam Lee', pr_targetdate: '2027-01-08' }); await next(4, 'validateAndGoTo(5)');
+    await fill({ rca_rootcause: 'Release used a default limit', rca_fix: 'Set the limit to 150', rca_actions: 'Add a pipeline check' }); await next(5, 'validateAndGoTo(6)');
+    await fill({ cr_shortdesc: 'Raise pool limit', cr_problem: 'PRB0007777', cr_start: '2027-01-05T01:00', cr_justification: 'Stops a repeat', cr_impl: '1. Update config', cr_test: 'Load test', cr_backout: 'Restore config' }); await next(6, 'validateAndGoTo7()');
+    await page.locator('[onclick="confirmPreflightAndGenerate()"]').click(); await page.waitForTimeout(700); await next(7, 'generateHandoverPack()');
+    await want('sn_out', '[number]: INC0045678', '[state]: Resolved (6)', '[u_sla_breach]: Yes', '[u_regulatory_risk]: Yes', '[problem_id]: PRB0007777');
+    await want('conf_out', 'SLA Breach: Yes', 'Linked Problem Record: PRB0007777', 'ONLY-IN-FIRST'); await not('conf_out', 'Incident record opened', 'outputs generated');
+    await want('mibusiness_out', 'notification under consideration'); await want('jira_story_out', 'Regulatory notification may be required');
+    await want('metricsPanel', 'BREACH', 'REVIEW'); await want('slaClock', '30m BREACHED', 'Resolved after the target'); await not('slaClock', 'Escalate');
+    await want('cr_out', '[start_date]: 2027-01-05 01:00:00', 'PIR Required: recommended'); await want('status_page_out', 'NEXT UPDATE: None planned');
+    await want('handoverOut', 'Resolved:', '30m BREACHED', 'Set the limit to 150 [Sam Lee]', 'Add a pipeline check');
+    for (const id of ['sn_out', 'jira_bug_out', 'jira_story_out', 'conf_out', 'prob_out', 'rca_report_out']) await not(id, 'INC[NUMBER]', 'PRB[NUMBER]');
+    const badges = await page.evaluate(() => [1, 2, 3, 4, 5, 6, 7].filter((n) => !document.querySelector('#stage' + n + ' .stage-badge').textContent.startsWith('Stage ' + n + ' ')));
+    if (badges.length) bad.push('stage labels disagree with the header: ' + badges);
+    const sla = await page.evaluate(() => {
+      const put = (id, v) => { document.getElementById(id).value = v; }, keep = coverageMode, r = {};
+      put('i_resolved', '2026-12-01T09:52'); r.met = incidentSLABreach(); startSLAClock(); r.clock = document.getElementById('slaClock').textContent.replace(/\s+/g, ' '); r.stopped = slaInterval === null;
+      put('i_resolved', '2026-12-01T10:42'); slaPausedMins = 45; r.held = incidentSLABreach(); slaPausedMins = 0;
+      coverageMode = 'business'; put('i_started', '2026-12-01T17:00'); put('i_resolved', '2026-12-02T09:10'); const h = [bhStart, bhEnd]; bhStart = '09:00'; bhEnd = '17:30'; r.hours = incidentSLABreach(); [bhStart, bhEnd] = h; coverageMode = keep;
+      put('i_started', ''); r.none = incidentSLABreach(); return r;
+    });
+    if (sla.met !== 'No' || sla.held !== 'No' || sla.hours !== 'No' || sla.none !== 'Not assessed' || !sla.stopped || !/SLA MET/.test(sla.clock)) bad.push('SLA cases: ' + JSON.stringify(sla));
+    const untick = await page.evaluate(() => { document.getElementById('sla_regulatory').checked = false; updateScore(); return document.getElementById('sla_regulatory').checked; });
+    if (untick) bad.push('a flag unticked by hand comes back');
+    await page.evaluate(() => { slaPausedMins = 99; clearAllNoConfirm(); const put = (id, v) => { document.getElementById(id).value = v; }; put('t1_service', 'Second'); put('t1_observation', 'Another fault'); setSev('P3'); regenSection('all'); });
+    for (const id of ['sn_out', 'conf_out', 'prob_out', 'rca_report_out']) await not(id, 'ONLY-IN-FIRST', 'INC0045678', 'PRB0007777', 'Payment Gateway');
+    await want('sn_out', '[state]: New (1)', '[u_regulatory_risk]: No', '[u_sla_breach]: Not assessed');
+    if (await page.evaluate(() => slaPausedMins)) bad.push('held SLA minutes carry over');
+  } catch (e) { bad.push(e.message.split('\n').slice(0, 3).join(' ') + ' (stage ' + await page.evaluate(() => currentStage).catch(() => '?') + ')'); } finally { await ctx.close(); }
+  note(!bad.length, NAME, bad.join('; ') || 'two incidents checked', (Date.now() - t0) / 1000);
+}
+
 async function fileTests(browser) {
   const ctx = await browser.newContext(), page = await ctx.newPage();
   const errors = [], requests = new Set(), failed = [];
@@ -520,7 +572,7 @@ async function fileTests(browser) {
   console.log('browser: ' + BROWSER + ' ' + browser.version() + '  tool: ' + TOOL + '  repo: ' + REPO);
   let srv = null;
   try {
-    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); await alertImportTests(browser, origin); await changeRecordTests(browser, origin); await firstVisitTests(browser, origin); }
+    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); await alertImportTests(browser, origin); await changeRecordTests(browser, origin); await firstVisitTests(browser, origin); await incidentJourneyTests(browser, origin); }
     if (ONLY === 'all' || ONLY === 'file') await fileTests(browser);
   } finally { await browser.close(); if (srv) srv.close(); }
   const failed = results.filter((r) => !r.ok);

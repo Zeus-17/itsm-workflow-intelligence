@@ -3420,7 +3420,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
         <div class="form-group">
           <label>PIR Due Date</label>
           <input type="date" id="ret_pir_due" onchange="autosaveRetro()">
-          <div class="field-hint">ITIL recommendation: within 5 business days for P1/P2</div>
+          <div class="field-hint">Common practice: within 5 business days for P1 and P2. Follow your own policy.</div>
         </div>
       </div>
     </div>
@@ -4587,7 +4587,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
   </div>
   <div id="recurringAlert" class="alert alert-warn" style="display:none">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
-    <div><strong>Recurring pattern detected.</strong> A Problem Record will be strongly recommended at Stage 3.</div>
+    <div><strong>Recurring pattern detected.</strong> A Problem Record will be strongly recommended at Stage 4.</div>
   </div>
 
   <div class="btn-actions">
@@ -4648,7 +4648,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
 
   <div id="majorIncidentBanner" class="alert alert-major" style="display:none">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-    <div><strong>Major Incident track is active.</strong> Stage 2a will follow with war room structure and comms templates for all audiences.</div>
+    <div><strong>Major Incident track is active.</strong> Stage 3 will follow with war room structure and comms templates for all audiences.</div>
   </div>
 
   <div class="signpost" id="sp_incident">
@@ -5163,7 +5163,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
 <!-- ═══ STAGE 3: MAJOR INCIDENT ═══ -->
 <div class="stage" id="stage3">
   <div class="stage-header">
-    <div class="stage-badge badge-major">Stage 2a — Major Incident</div>
+    <div class="stage-badge badge-major">Stage 3 — Major Incident</div>
     <div class="stage-title">Major Incident Management</div>
     <div class="stage-desc">Generates war room structure and communications for all audiences. All content is a draft — review and amend before using. Nothing is sent automatically.</div>
   </div>
@@ -5182,7 +5182,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       What is Major Incident Management?
     </div>
-    <div class="signpost-body" id="spb_mi"><strong>Stage 2a: Major Incident</strong><br>A Major Incident is a P1 or high-impact P2 incident that requires coordinated, structured response across multiple teams and audiences. Declaring a Major Incident activates a specific management process distinct from standard incident handling.<br><br><strong>The four communications you generate here serve different audiences:</strong><ul><li><strong>Bridge Pack</strong> — for the war room or virtual bridge call. Technical detail, actions log, attendee list. Used by engineers, ops and the MIM running the call.</li><li><strong>Internal Technical</strong> — for engineering and ops teams only. Detailed, jargon-permitted. Issued every 15-30 minutes.</li><li><strong>Executive Update</strong> — for senior management. No jargon. Business impact framing. States what you are doing and when the next update is.</li><li><strong>Customer Comms</strong> — for end users or customers. Plain English only. Empathetic tone. Never include technical detail that has not been confirmed.</li></ul><strong>MIM role:</strong> The Major Incident Manager owns the process — not the fix. Their job is coordination, communication and escalation. The engineering team owns resolution.<br><a href="https://mynow.servicenow.com/now/best-practices/assets/major-incident-management-process-guide" target="_blank">ServiceNow Major Incident Management guide ↗</a></div>
+    <div class="signpost-body" id="spb_mi"><strong>Stage 3: Major Incident</strong><br>A Major Incident is a P1 or high-impact P2 incident that requires coordinated, structured response across multiple teams and audiences. Declaring a Major Incident activates a specific management process distinct from standard incident handling.<br><br><strong>The four communications you generate here serve different audiences:</strong><ul><li><strong>Bridge Pack</strong> — for the war room or virtual bridge call. Technical detail, actions log, attendee list. Used by engineers, ops and the MIM running the call.</li><li><strong>Internal Technical</strong> — for engineering and ops teams only. Detailed, jargon-permitted. Issued every 15-30 minutes.</li><li><strong>Executive Update</strong> — for senior management. No jargon. Business impact framing. States what you are doing and when the next update is.</li><li><strong>Customer Comms</strong> — for end users or customers. Plain English only. Empathetic tone. Never include technical detail that has not been confirmed.</li></ul><strong>MIM role:</strong> The Major Incident Manager owns the process — not the fix. Their job is coordination, communication and escalation. The engineering team owns resolution.<br><a href="https://mynow.servicenow.com/now/best-practices/assets/major-incident-management-process-guide" target="_blank">ServiceNow Major Incident Management guide ↗</a></div>
   </div>
 
   <div class="card">
@@ -5226,7 +5226,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
 <!-- ═══ STAGE 4: PROBLEM ═══ -->
 <div class="stage" id="stage4">
   <div class="stage-header">
-    <div class="stage-badge badge-problem">Stage 3 — Problem Record</div>
+    <div class="stage-badge badge-problem">Stage 4 — Problem Record</div>
     <div class="stage-title">Problem Record</div>
     <div class="stage-desc">Assess whether a problem record is warranted and capture the details. A problem record investigates root cause and tracks permanent resolution.</div>
   </div>
@@ -5235,7 +5235,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       What is a Problem Record?
     </div>
-    <div class="signpost-body" id="spb_problem"><strong>Stage 3: Problem Record</strong><br>A Problem is the underlying cause of one or more incidents. Unlike an incident (which restores service), problem management investigates why it happened and prevents recurrence.<br><br><strong>When to raise a Problem Record:</strong><ul><li>The incident keeps recurring — same or similar pattern</li><li>The incident was resolved by workaround only — root cause not fixed</li><li>It was a Major Incident requiring formal RCA</li><li>The underlying condition poses ongoing risk</li></ul><strong>Where this output goes:</strong> Paste into ServiceNow Problem Management module. The problem_id field on the original incident links them together. Engineers and POs use the Jira remediation story to track the permanent fix.<br><br><strong>Known Error:</strong> If you know the cause but cannot yet fix it, record it as a Known Error — this goes into the Known Error Database (KEDB) so future analysts can identify it faster.<br><a href="https://www.reco.ai/hub/itil-servicenow-guide-it-administrators" target="_blank">Problem management in ServiceNow ↗</a></div>
+    <div class="signpost-body" id="spb_problem"><strong>Stage 4: Problem Record</strong><br>A Problem is the underlying cause of one or more incidents. Unlike an incident (which restores service), problem management investigates why it happened and prevents recurrence.<br><br><strong>When to raise a Problem Record:</strong><ul><li>The incident keeps recurring — same or similar pattern</li><li>The incident was resolved by workaround only — root cause not fixed</li><li>It was a Major Incident requiring formal RCA</li><li>The underlying condition poses ongoing risk</li></ul><strong>Where this output goes:</strong> Paste into ServiceNow Problem Management module. The problem_id field on the original incident links them together. Engineers and POs use the Jira remediation story to track the permanent fix.<br><br><strong>Known Error:</strong> If you know the cause but cannot yet fix it, record it as a Known Error — this goes into the Known Error Database (KEDB) so future analysts can identify it faster.<br><a href="https://www.reco.ai/hub/itil-servicenow-guide-it-administrators" target="_blank">Problem management in ServiceNow ↗</a></div>
   </div>
 
   <div class="card">
@@ -5276,7 +5276,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
 <!-- ═══ STAGE 5: RCA ═══ -->
 <div class="stage" id="stage5">
   <div class="stage-header">
-    <div class="stage-badge badge-rca">Stage 4 — Root Cause Analysis</div>
+    <div class="stage-badge badge-rca">Stage 5 — Root Cause Analysis</div>
     <div class="stage-title"><span class="tooltip-wrap">Guided 5 Whys RCA<span class="tooltip-icon">?</span><span class="tooltip-box">The 5 Whys is an ITIL-aligned root cause analysis technique. Ask "why" repeatedly until you reach the systemic root cause. ServiceNow Problem Management supports both 5 Whys and Fishbone (Ishikawa) methodologies.<br><a href="https://www.reco.ai/hub/itil-servicenow-guide-it-administrators" target="_blank">ITIL ServiceNow problem management guide ↗</a></span></span></div>
     <div class="stage-desc">Work through each Why step by step. Prompts at each stage help prevent stopping too early — the most common failure in RCA under pressure.</div>
   </div>
@@ -5285,7 +5285,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       What is Root Cause Analysis?
     </div>
-    <div class="signpost-body" id="spb_rca"><strong>Stage 4: Root Cause Analysis</strong><br>RCA investigates why an incident happened at a fundamental level — not just the technical fault, but the process, governance or organisational condition that allowed it to occur and persist.<br><br><strong>5 Whys vs Fishbone — which to use:</strong><ul><li><strong>5 Whys</strong> — best for single-thread problems with a clear causal chain. Fast, works alone or in a small group.</li><li><strong>Fishbone (Ishikawa)</strong> — best for complex problems with multiple contributing factors. Better for team brainstorming sessions where different people own different domains (People, Process, Technology etc.).</li></ul><strong>Common mistakes in RCA:</strong> Stopping at the technical failure (Why 2 or 3) rather than the systemic cause (Why 4 or 5). The prompts in each step are designed to push you past this.<br><br><strong>Where this output goes:</strong> Into the Problem Record in ServiceNow, the Confluence PIR page, and as a standalone RCA report for governance and audit purposes.<br><a href="https://www.kuzhanov.com/Blog/The-Fishbone-Diagram-Root-Cause-Analysis-Technique-A-Deep-Dive" target="_blank">Fishbone / Ishikawa in ITIL ↗</a></div>
+    <div class="signpost-body" id="spb_rca"><strong>Stage 5: Root Cause Analysis</strong><br>RCA investigates why an incident happened at a fundamental level — not just the technical fault, but the process, governance or organisational condition that allowed it to occur and persist.<br><br><strong>5 Whys vs Fishbone — which to use:</strong><ul><li><strong>5 Whys</strong> — best for single-thread problems with a clear causal chain. Fast, works alone or in a small group.</li><li><strong>Fishbone (Ishikawa)</strong> — best for complex problems with multiple contributing factors. Better for team brainstorming sessions where different people own different domains (People, Process, Technology etc.).</li></ul><strong>Common mistakes in RCA:</strong> Stopping at the technical failure (Why 2 or 3) rather than the systemic cause (Why 4 or 5). The prompts in each step are designed to push you past this.<br><br><strong>Where this output goes:</strong> Into the Problem Record in ServiceNow, the Confluence PIR page, and as a standalone RCA report for governance and audit purposes.<br><a href="https://www.kuzhanov.com/Blog/The-Fishbone-Diagram-Root-Cause-Analysis-Technique-A-Deep-Dive" target="_blank">Fishbone / Ishikawa in ITIL ↗</a></div>
   </div>
 
   <div class="card" style="margin-bottom:14px">
@@ -5309,7 +5309,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
 
   <div class="card">
     <div class="card-title">Problem to Investigate</div>
-    <div class="form-group"><label>Problem statement (pre-filled from Stage 3 — amend if needed)</label><textarea id="rca_problem" rows="2" oninput="autosave()"></textarea></div>
+    <div class="form-group"><label>Problem statement (pre-filled from Stage 4 — amend if needed)</label><textarea id="rca_problem" rows="2" oninput="autosave()"></textarea></div>
   </div>
 
   <div id="rcaSteps"></div>
@@ -5327,7 +5327,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
     </div>
     <div class="form-group">
       <label>Permanent Fix Required <span style="font-size:10px;color:var(--text3)">[ServiceNow: fix_notes]</span></label>
-      <textarea id="rca_fix" placeholder="Describe the permanent fix. This will pre-fill the Change Request in Stage 5." rows="3" oninput="autosave();prefillCR()"></textarea>
+      <textarea id="rca_fix" placeholder="Describe the permanent fix. This will pre-fill the Change Request in Stage 6." rows="3" oninput="autosave();prefillCR()"></textarea>
     </div>
   </div>
 
@@ -5347,7 +5347,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
 <!-- ═══ STAGE 6: CHANGE REQUEST ═══ -->
 <div class="stage" id="stage6">
   <div class="stage-header">
-    <div class="stage-badge badge-change">Stage 5 — Change Request</div>
+    <div class="stage-badge badge-change">Stage 6 — Change Request</div>
     <div class="stage-title">Change Request / RFC</div>
     <div class="stage-desc">Full change management lifecycle — risk scoring, CAB submission, approvals, monitoring plan, rollback decision tree and ECAB process.</div>
   </div>
@@ -5358,7 +5358,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       Change Management — how the full process works
     </div>
     <div class="signpost-body" id="spb_change">
-      <strong>Stage 5: Change Request / RFC — the full lifecycle</strong><br><br>
+      <strong>Stage 6: Change Request / RFC — the full lifecycle</strong><br><br>
       A Change Request (RFC) is the formal record authorising a change to production systems. Unlike incident management which restores service, change management controls how the environment is modified to prevent future issues and ensure stability.<br><br>
       <strong>Three change types — each with a different approval path:</strong>
       <ul>
@@ -5807,7 +5807,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
         <select id="cr_pir_required" onchange="autosave()">
           <option value="mandatory">Mandatory — Emergency change</option>
           <option value="yes">Yes — Normal change with issues</option>
-          <option value="recommended">Recommended — Normal change, successful</option>
+          <option value="recommended" selected>Recommended — Normal change</option>
           <option value="no">No — Standard change, no issues</option>
         </select>
       </div>
@@ -5837,7 +5837,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
 <!-- ═══ STAGE 7: OUTPUTS ═══ -->
 <div class="stage" id="stage7">
   <div class="stage-header">
-    <div class="stage-badge badge-output">Stage 6 — Generated Outputs</div>
+    <div class="stage-badge badge-output">Stage 7 — Generated Outputs</div>
     <div class="stage-title">Review and Copy Outputs</div>
     <div class="stage-desc">All outputs are ready. Copy each block and paste into your ITSM tooling. ServiceNow field names are included throughout. Amend as needed — these are structured drafts, not final documents.</div>
   </div>
@@ -5851,7 +5851,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
         <button class="btn-session" onclick="clearCompletedActions()">Clear done</button>
       </div>
     </div>
-    <div id="actionList"><div style="font-size:12px;color:var(--text2);padding:4px 0">No actions yet. Add items below or generate outputs — actions from the post-incident checklist can be added here for persistent tracking.</div></div>
+    <div id="actionList"><div style="font-size:12px;color:var(--text2);padding:4px 0">No actions yet. Add them below and they stay here until you clear them.</div></div>
     <div class="action-add-row" style="margin-top:10px">
       <input id="actionInput" placeholder="Action description..." onkeydown="if(event.key==='Enter')addAction()">
       <input id="actionOwner" placeholder="Owner" style="max-width:120px">
@@ -5920,7 +5920,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       What do I do with these outputs?
     </div>
-    <div class="signpost-body" id="spb_outputs"><strong>Stage 6: Generated Outputs</strong><br>All eight outputs are ready to paste. Each section is labelled with the target system and audience.<br><br><strong>Where each output goes:</strong><ul><li><strong>ServiceNow Incident Record</strong> — paste field by field into the ServiceNow Incident form. Field names in brackets match ServiceNow field IDs exactly.</li><li><strong>Jira Bug Ticket</strong> — for the engineering or QA team investigating the technical fault. Paste into a new Jira Bug issue.</li><li><strong>Jira Remediation Story</strong> — for the PO, SM or PM to track the permanent fix as a delivery item. Paste into a new Jira Story.</li><li><strong>Confluence PIR</strong> — paste into a new Confluence page under your Post-Incident Reviews space. Provides the full governance and lessons learned record.</li><li><strong>Problem Record</strong> — paste into ServiceNow Problem Management. Links back to the incident via the problem_id field.</li><li><strong>Change Request</strong> — paste into ServiceNow Change Management for authorisation (often by a CAB).</li><li><strong>RCA Report</strong> — standalone document for governance, audit or stakeholder review.</li><li><strong>Status Page Update</strong> — customer wording for your status page. Fill in the parts in brackets and check it before you post.</li></ul><strong>Tip:</strong> Use Download to save individual outputs as text files. Use Download all to get everything at once.</div>
+    <div class="signpost-body" id="spb_outputs"><strong>Stage 7: Generated Outputs</strong><br>All eight outputs are ready to paste. Each section is labelled with the target system and audience.<br><br><strong>Where each output goes:</strong><ul><li><strong>ServiceNow Incident Record</strong> — paste field by field into the ServiceNow Incident form. Field names in brackets match ServiceNow field IDs exactly.</li><li><strong>Jira Bug Ticket</strong> — for the engineering or QA team investigating the technical fault. Paste into a new Jira Bug issue.</li><li><strong>Jira Remediation Story</strong> — for the PO, SM or PM to track the permanent fix as a delivery item. Paste into a new Jira Story.</li><li><strong>Confluence PIR</strong> — paste into a new Confluence page under your Post-Incident Reviews space. Provides the full governance and lessons learned record.</li><li><strong>Problem Record</strong> — paste into ServiceNow Problem Management. Links back to the incident via the problem_id field.</li><li><strong>Change Request</strong> — paste into ServiceNow Change Management for authorisation (often by a CAB).</li><li><strong>RCA Report</strong> — standalone document for governance, audit or stakeholder review.</li><li><strong>Status Page Update</strong> — customer wording for your status page. Fill in the parts in brackets and check it before you post.</li></ul><strong>Tip:</strong> Use Download to save individual outputs as text files. Use Download all to get everything at once.</div>
   </div>
 
   <div class="update-mode-bar" id="updateModeBar">
@@ -6136,7 +6136,7 @@ function goToStage(n){
   }
   // Log stage transitions to timeline
   const tlLabels={2:'Incident record opened',3:'Major Incident track activated',4:'Problem Record assessment started',5:'RCA investigation initiated',6:'Change Request drafting started',7:'All outputs generated'};
-  if(tlLabels[n]&&typeof addTimelineEvent==='function'&&n>currentStage)addTimelineEvent(tlLabels[n],'auto');
+  if(tlLabels[n]&&typeof addTimelineEvent==='function'&&n>currentStage)addTimelineEvent(tlLabels[n],'auto',true);
   document.getElementById('stage'+currentStage).classList.remove('active');
   currentStage=n;
   document.getElementById('stage'+n).classList.add('active');
@@ -6161,7 +6161,7 @@ function goToStage(n){
         setTimeout(generatePostIncidentChecklist,150);
         setTimeout(function(){if(typeof highlightOutputBlocks==='function')highlightOutputBlocks();},300);
         setTimeout(function(){if(typeof renderConfidenceRow==='function')renderConfidenceRow();},350);
-        setTimeout(function(){if(hasActiveIncidentData())addTimelineEvent('Outputs generated — incident documentation complete','resolved');},400);
+        setTimeout(function(){if(hasActiveIncidentData())addTimelineEvent('Outputs generated — incident documentation complete','resolved',true);},400);
       });
     } else {
       generateAllOutputs();
@@ -6300,7 +6300,17 @@ function calcScore(){
   return ['t1_users','t1_business','t1_workaround','t1_duration','t1_regulatory','t1_recurring']
     .reduce((s,f)=>{const el=document.getElementById(f);return s+(parseInt(el?.value)||0);},0);
 }
+// A regulatory answer at triage ticks the Stage 2 flag that every output reads. It can still be unticked.
+var _regTriageLast='0';
+function syncRegulatoryFlag(){
+  const v=g('t1_regulatory')||'0',cb=document.getElementById('sla_regulatory');
+  if(!cb||v===_regTriageLast)return;
+  cb.checked=v!=='0';_regTriageLast=v;
+  const panel=document.getElementById('regFields_stage2');
+  if(cb.checked&&panel&&!panel.classList.contains('open'))toggleRegFields('regFields_stage2');
+}
 function updateScore(){
+  if(typeof syncRegulatoryFlag==='function')syncRegulatoryFlag();
   const score=calcScore();
   const num=document.getElementById('scoreNum');
   const verdict=document.getElementById('scoreVerdict');
@@ -6449,9 +6459,22 @@ function updateBHClock(){
   autosave();
 }
 
+// The clock runs to the resolved time once there is one, otherwise to now.
+function slaEndTime(){
+  const s=new Date(g('i_started')),r=new Date(g('i_resolved'));
+  return !isNaN(r)&&!isNaN(s)&&r>=s?r:new Date();
+}
+// 'Yes', 'No' or 'Not assessed'. The tick box can record a breach; otherwise it is worked out from the times and the SLA target.
+function incidentSLABreach(){
+  if(document.getElementById('sla_breach')?.checked)return 'Yes';
+  const s=new Date(g('i_started'));
+  if(!selectedSev||isNaN(s))return 'Not assessed';
+  const held=typeof slaPaused!=='undefined'&&slaPaused&&slaPausedAt?Math.max(0,(slaEndTime()-slaPausedAt)/60000):0;
+  return calcBusinessMinsRemaining(s,slaMins[selectedSev]||240)+held<0?'Yes':'No';
+}
 function calcBusinessMinsRemaining(startTime,limitMins){
   if(coverageMode==='24x7'){
-    const now=new Date();
+    const now=slaEndTime();
     const elapsed=(now-startTime)/60000;
     return limitMins-elapsed+slaPausedMins;
   }
@@ -6461,7 +6484,7 @@ function calcBusinessMinsRemaining(startTime,limitMins){
   const bhStartMins=startH*60+startM;
   const bhEndMins=endH*60+endM;
   const bhDayMins=Math.max(0,bhEndMins-bhStartMins);
-  if(bhDayMins<=0){const now=new Date();return limitMins-(now-startTime)/60000;}
+  if(bhDayMins<=0){const now=slaEndTime();return limitMins-(now-startTime)/60000;}
   // Walk forward minute by minute counting business minutes until we hit limitMins
   let earned=0;
   let cursor=new Date(startTime);
@@ -6486,19 +6509,20 @@ function calcBusinessMinsRemaining(startTime,limitMins){
     }
   }
   const breachTime=cursor;
-  const now=new Date();
+  const now=slaEndTime();
   return(breachTime-now)/60000+slaPausedMins;
 }
 function startSLAClock(){
-  if(slaInterval)clearInterval(slaInterval);
+  if(slaInterval){clearInterval(slaInterval);slaInterval=null;}
   const sev=selectedSev;
   if(!sev){document.getElementById('slaClock').classList.remove('active');return;}
   const startEl=document.getElementById('i_started');
   if(!startEl.value){document.getElementById('slaClock').classList.add('active');return;}
   const startTime=new Date(startEl.value);
   const limit=slaMins[sev]||240;
+  const done=!!g('i_resolved')&&new Date(g('i_resolved'))>=startTime;
   function tick(){
-    const now=new Date();
+    const now=slaEndTime();
     const remaining=calcBusinessMinsRemaining(startTime,limit);
     const elapsedMins=coverageMode==='24x7'?(now-startTime)/60000:limit-remaining;
     const clock=document.getElementById('slaClock');
@@ -6519,7 +6543,12 @@ function startSLAClock(){
       timeEl.textContent=(h>0?h+'h ':'')+m+'m BREACHED';
       timeEl.classList.add('breach');clock.classList.add('breach');
       label.textContent='SLA BREACHED';
-      detail.textContent=sev+' SLA was '+limit+' minutes. Escalate immediately.';
+      detail.textContent=sev+' SLA was '+limit+' minutes. '+(done?'Resolved after the target.':'Escalate immediately.');
+    } else if(done){
+      timeEl.textContent=fmtTime(remaining);
+      timeEl.classList.add('ok');
+      label.textContent='SLA MET, time to spare';
+      detail.textContent=sev+' SLA target: '+limit+' mins. Resolved in '+Math.round(elapsedMins)+' mins.';
     } else if(remaining<=Math.min(30,limit*0.25)){
       timeEl.textContent=fmtTime(remaining);
       timeEl.classList.add('warning');clock.classList.add('warning');
@@ -6535,6 +6564,7 @@ function startSLAClock(){
     if(typeof updateSLAHealthBar==='function')updateSLAHealthBar(remaining,limit);
   }
   tick();
+  if(done){updateSLAStatusIndicator();return;} // resolved: the clock stops
   slaInterval=setInterval(function(){tick();updateSLAStatusIndicator();},1000);
   updateSLAStatusIndicator();
 }
@@ -6555,7 +6585,7 @@ function calcMTTR(){
   // Also recalculate MTTA
   if(typeof calcMTTA==='function')calcMTTA();
 }
-document.getElementById('i_resolved').addEventListener('change',calcMTTR);
+document.getElementById('i_resolved').addEventListener('change',()=>{calcMTTR();if(selectedSev)startSLAClock();});
 
 // ── TAB SWITCHING ────────────────────────────────────────────
 function switchTab(group,tab,btn){
@@ -6634,7 +6664,7 @@ function restoreSession(){
     if(data.rcaMethod)setRCAMethod(data.rcaMethod);
     if(data.changeState){try{applyChangeState(data.changeState);}catch(e){}}
     if(data.slaPreset){if(data.slaPreset==='custom'&&data.slaP1){document.getElementById('sla_p1').value=data.slaP1;document.getElementById('sla_p2').value=data.slaP2;document.getElementById('sla_p3').value=data.slaP3;document.getElementById('sla_p4').value=data.slaP4;updateSLAFromInputs();}else if(data.slaPreset){applyPreset(data.slaPreset);}}
-    updateScore();calcMTTR();
+    _regTriageLast=g('t1_regulatory')||'0';updateScore();calcMTTR();
     restoreObsContext();
     const s=document.getElementById('saveStatus');
     if(s){s.textContent='Session restored';s.classList.add('saved');}
@@ -6923,6 +6953,20 @@ We are pleased to confirm that the issue affecting [service] has been resolved a
 }
 
 // ── MAIN OUTPUT GENERATOR ────────────────────────────────────
+// A record number the user has already typed, so outputs do not ask for it again. Blank if none, or if several differ.
+function knownRef(prefix){
+  const from={INC:['pr_incidents','cr_incident'],PRB:['i_problem_id','cr_problem']}[prefix];
+  const all=new Set(from.flatMap(id=>(g(id).toUpperCase().match(new RegExp('\\b'+prefix+'\\d+\\b','g'))||[])));
+  return all.size===1?[...all][0]:'';
+}
+function fillKnownRefs(){
+  ['sn_out','jira_bug_out','jira_story_out','conf_out','prob_out','rca_report_out'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    let txt=el.textContent;
+    ['INC','PRB'].forEach(p=>{const ref=knownRef(p);if(ref)txt=txt.split(p+'[NUMBER]').join(ref).split(p+'[AUTO-GENERATED]').join(ref);});
+    if(txt!==el.textContent)el.textContent=txt;
+  });
+}
 function generateAllOutputs(){
   // Validate required fields
   var missing=[];
@@ -7004,7 +7048,7 @@ function generateAllOutputs(){
   const crPIR=g('cr_pir')||'PIR to be conducted within 24 hours of deployment';
   const priority={P1:'1 - Critical',P2:'2 - High',P3:'3 - Medium',P4:'4 - Low'}[sev]||'2 - High';
   const mttr=(()=>{const s=g('i_started');const r=g('i_resolved');if(s&&r){const d=(new Date(r)-new Date(s))/60000;if(d<0)return 'N/A';return Math.floor(d/60)+'h '+Math.round(d%60)+'m';}return 'Ongoing';})();
-  const slaBreached=document.getElementById('sla_breach')?.checked;
+  const slaBreach=incidentSLABreach();
   const slaReg=document.getElementById('sla_regulatory')?.checked;
   const proactive=document.getElementById('pr_proactive')?.checked?'Proactive':'Reactive';
 
@@ -7015,14 +7059,14 @@ function generateAllOutputs(){
     <div class="metric-card"><div class="metric-val">${mtta}</div><div class="metric-label">MTTA</div></div>
     <div class="metric-card"><div class="metric-val">${mttr}</div><div class="metric-label">MTTR</div></div>
     <div class="metric-card"><div class="metric-val ${isMajorIncident?'red':'green'}">${isMajorIncident?'YES':'NO'}</div><div class="metric-label">Major Incident</div></div>
-    <div class="metric-card"><div class="metric-val ${slaBreached?'red':'green'}">${slaBreached?'BREACH':'OK'}</div><div class="metric-label">SLA Status</div></div>
+    <div class="metric-card"><div class="metric-val ${slaBreach==='Yes'?'red':slaBreach==='No'?'green':'amber'}">${{Yes:'BREACH',No:'OK'}[slaBreach]||'NOT SET'}</div><div class="metric-label">SLA Status</div></div>
     <div class="metric-card"><div class="metric-val ${slaReg?'amber':'green'}">${slaReg?'REVIEW':'CLEAR'}</div><div class="metric-label">Regulatory</div></div>`;
 
   set('sn_out',`SERVICENOW — INCIDENT RECORD
 =============================
 [short_description]: ${shortdesc}
 [number]: INC[AUTO-GENERATED]
-[state]: New (1)
+[state]: ${g('i_resolved')?'Resolved (6)':g('i_ack')?'In Progress (2)':'New (1)'}
 [category]: ${cat}
 [subcategory]: ${subcat}
 Severity (this tool's P rating, not the ServiceNow severity field): ${sev}
@@ -7043,7 +7087,7 @@ Target priority: ${priority} (ServiceNow sets [priority] from impact and urgency
 ${getIncTypeLine()}
 [u_major_incident]: ${isMajorIncident?'true':'false'}
 [sla_due]: [CALCULATED BY SERVICENOW BASED ON PRIORITY]
-[u_sla_breach]: ${slaBreached?'Yes':'No'}
+[u_sla_breach]: ${slaBreach}
 [u_regulatory_risk]: ${slaReg?'Yes — review required':'No'}
 
 [description]:
@@ -7056,7 +7100,7 @@ ${tcBlock}
 
 [service_offering]: ${g('i_service_offering')||'[Service Offering]'}
 [caused_by]: ${g('i_caused_by')||'[CHG number if applicable]'}
-[problem_id]: ${g('i_problem_id')||'[PRB number if applicable]'}
+[problem_id]: ${knownRef('PRB')||'[PRB number if applicable]'}
 [u_workaround_available]: ${waAvail}
 [workaround]: ${wa}
 
@@ -7120,7 +7164,7 @@ EXTENDED INCIDENT CONTEXT
 --------------------------
 Service Offering: ${g('i_service_offering')||'N/A'}
 Caused By Change: ${g('i_caused_by')||'N/A'}
-Linked Problem Record: ${g('i_problem_id')||'N/A'}
+Linked Problem Record: ${knownRef('PRB')||'N/A'}
 Configuration Item: ${ci}
 Category: ${cat} / ${subcat}
 Detection Method: ${detection}
@@ -7201,7 +7245,7 @@ Space: [Your space key] | Parent: Post-Incident Reviews / ${new Date().getFullYe
 INCIDENT SUMMARY
 ----------------
 Reference: INC[NUMBER] | Service: ${svc} | Severity: ${sev}
-Major Incident: ${isMajorIncident?'Yes':'No'} | SLA Breach: ${slaBreached?'Yes':'No'}
+Major Incident: ${isMajorIncident?'Yes':'No'} | SLA Breach: ${slaBreach}
 Detected: ${started} | Acknowledged: ${ack} | Resolved: ${resolved} | MTTR: ${mttr}
 Users Affected: ${users} | Detection Method: ${detection}
 Incident Lead: ${assigned} | PIR Author: [Name] | PIR Date: ${now()}
@@ -7221,11 +7265,11 @@ IMPACT
 ------
 Technical: ${diagnosis}\n\n${tcBlock}
 ${getObsContextBlock()}
-Business: [Complete— revenue, customer, regulatory effect]
+Business: [Complete: revenue, customer and regulatory effect]
 Customer / User: [Plain language description]
 Service Offering: ${g('i_service_offering')||'[Service Offering]'}
 Caused By Change: ${g('i_caused_by')||'N/A'}
-Linked Problem Record: ${g('i_problem_id')||'N/A'}
+Linked Problem Record: ${knownRef('PRB')||'N/A'}
 
 ROOT CAUSE
 ----------
@@ -7268,8 +7312,8 @@ Action | Owner | Due Date | Status
 ${rcaFix?rcaFix+' | '+prOwner+' | '+prTarget+' | Open':'[Add permanent fix action]'}
 ${rcaActions.split('\n').filter(Boolean).map(a=>a+' | [Owner] | [Date] | Open').join('\n')||'[Additional actions]'}
 
-INCIDENT TIMELINE
------------------
+EVENTS LOGGED IN THIS TOOL (time each entry was made)
+-----------------------------------------------------
 ${getTimelineText()}
 
 ${getCustomFieldsBlock()}
@@ -7458,7 +7502,9 @@ Problem Owner: ${prOwner}
 
 ---
 Generated by ITSM Workflow Intelligence Tool v25 — https://zeus-17.github.io/itsm-workflow-intelligence/`);
+  fillKnownRefs();
 }
+
 
 // ── SESSION MANAGER ─────────────────────────────────────────
 const SESSION_PREFIX='itsm_session_';
@@ -7591,7 +7637,7 @@ function loadSelectedSession(){
         dataEl.value.split('||').filter(Boolean).forEach(tag=>renderTag(tag,tagsEl,prefix+'_tags',prefix+'_data'));
       }
     });
-    updateScore();calcMTTR();
+    _regTriageLast=g('t1_regulatory')||'0';updateScore();calcMTTR();
     if(typeof renderTimeline==='function')renderTimeline();
     setTimeout(restoreObsContext,100);
     setTimeout(restoreCurrencyState,120);
@@ -7616,13 +7662,27 @@ function deleteSelectedSession(){
   });
 }
 
+// Nothing from one incident may appear in the next
+function resetIncidentCarryover(){
+  if(slaPaused){
+    document.getElementById('slaPausedIndicator')?.classList.remove('show');
+    const btn=document.getElementById('slaPauseBtn');
+    if(btn){btn.textContent='⏸ Pause SLA';btn.className='sla-pause-btn pause';btn.onclick=pauseSLAClock;}
+  }
+  _regTriageLast='0';slaPaused=false;slaPausedAt=null;slaPausedMins=0;
+  _afterActionShown=false;_afterActionData={};
+  document.querySelectorAll('#afterActionModal textarea').forEach(el=>{el.value='';});
+  try{localStorage.removeItem('itsm_afteraction');}catch(e){}
+}
 function clearAllNoConfirm(){
   localStorage.removeItem('itsm_session');
   document.querySelectorAll('input,textarea').forEach(el=>{
     if(el.type==='checkbox'||el.type==='radio')el.checked=false;
     else el.value='';
   });
-  document.querySelectorAll('select').forEach(el=>{el.selectedIndex=0;});
+  // Back to each list's own default, which is not always the first option
+  document.querySelectorAll('select').forEach(el=>{el.selectedIndex=Math.max(0,[...el.options].findIndex(o=>o.defaultSelected));});
+  resetIncidentCarryover();
   try{resetChangeState();}catch(e){} // risk factors to 0, standalone buttons in step, lifecycle back to Draft
   selectedSev='';isMajorIncident=false;
   ['P1','P2','P3','P4'].forEach(s=>{const el=document.getElementById('sev'+s);if(el)el.classList.remove('selected');});
@@ -7987,11 +8047,12 @@ function applySuggestion(){
 // ════════════════════════════════════════════════════════════════
 let timelineEvents=[];
 
-function addTimelineEvent(text,type='auto'){
+// step=true marks the tool's own progress (a stage opened, outputs made). It shows on screen but is not an incident event.
+function addTimelineEvent(text,type='auto',step=false){
   const now=new Date();
   const timeStr=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   const dateStr=now.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit'});
-  timelineEvents.push({time:timeStr,date:dateStr,text,type,ts:now.getTime()});
+  timelineEvents.push({time:timeStr,date:dateStr,text,type,ts:now.getTime(),step});
   renderTimeline();
   showTimeline();
 }
@@ -8035,8 +8096,9 @@ function clearTimeline(){
 }
 
 function getTimelineText(){
-  if(!timelineEvents.length)return 'No timeline events recorded.';
-  return timelineEvents.map(e=>e.date+' '+e.time+' — '+e.text).join(String.fromCharCode(10));
+  const events=timelineEvents.filter(e=>!e.step);
+  if(!events.length)return 'No events logged.';
+  return events.map(e=>e.date+' '+e.time+' — '+e.text).join(String.fromCharCode(10));
 }
 
 // Timeline events logged via direct calls in goToStage
@@ -8171,7 +8233,7 @@ function generatePostIncidentChecklist(){
   const isMajor=isMajorIncident;
   const hasRCA=g('rca_rootcause').length>10;
   const hasCR=g('cr_shortdesc').length>5;
-  const slaBreached=document.getElementById('sla_breach')?.checked;
+  const slaBreached=incidentSLABreach()==='Yes';
   const regulatory=document.getElementById('sla_regulatory')?.checked;
   const prOwner=g('pr_owner')||'[Problem Owner]';
   const prTarget=g('pr_targetdate')||'[TBD]';
@@ -8181,10 +8243,10 @@ function generatePostIncidentChecklist(){
 
   // IMMEDIATE (within 24 hours)
   const immediate=[];
-  if(isMajor)immediate.push({text:'Send all-clear communication to all audiences — internal, business and customer',sub:'Use the customer comms template from Stage 2a',due:'pic-due',timing:'Within 1 hour of resolution'});
+  if(isMajor)immediate.push({text:'Send all-clear communication to all audiences — internal, business and customer',sub:'Use the customer comms template from Stage 3',due:'pic-due',timing:'Within 1 hour of resolution'});
   immediate.push({text:'Confirm incident record is fully resolved in ServiceNow',sub:'Set state to Resolved, add resolution code and close notes',due:'pic-due',timing:'Within 2 hours'});
   if(regulatory)immediate.push({text:'Notify compliance / regulatory team — FCA/PRA notification may be required',sub:'Check DORA thresholds and FCA SUP reporting obligations',due:'pic-due',timing:'Immediately — time-sensitive'});
-  if(isMajor)immediate.push({text:'Book Post-Incident Review meeting',sub:'ITIL 4 recommendation: within 5 business days for Major Incidents',due:'pic-soon',timing:'Within 24 hours'});
+  if(isMajor)immediate.push({text:'Book Post-Incident Review meeting',sub:'Common practice: within 5 business days for major incidents. Follow your own policy.',due:'pic-soon',timing:'Within 24 hours'});
   immediate.push({text:'Ensure Problem Record is raised and assigned to '+prOwner,sub:'Target resolution: '+prTarget,due:'pic-soon',timing:'Within 24 hours'});
   if(sections.length===0||immediate.length)sections.push({title:'Immediate Actions (within 24 hours)',icon:'🔴',items:immediate});
 
@@ -8275,7 +8337,7 @@ function regenSection(section){
   generateAllOutputs();
   generateCROutput();
   generateStatusPageOutput();
-  addTimelineEvent('Output regenerated: '+section,'auto');
+  addTimelineEvent('Output regenerated: '+section,'auto',true);
   // Open the relevant accordion
   const sectionMap={
     sn:'sn_out',jira_bug:'jira_bug_out',jira_story:'jira_story_out',
@@ -8706,7 +8768,7 @@ function generateStatusPageOutput(){
   }
 
   var NL=String.fromCharCode(10);
-  var output='STATUS PAGE UPDATE — '+org+NL+'='.repeat(40)+NL+'Status: '+statusText+NL+'Service: '+svc+NL+'Severity: '+sev+NL+'Time: '+now+NL+NL+'UPDATE'+NL+'------'+NL+body+NL+NL+'---'+NL+'NEXT UPDATE: [Time]'+NL+'Updated by: '+org+' Operations Team'+NL+NL+'[Post to: your-status-page.com or equivalent]';
+  var output='STATUS PAGE UPDATE — '+org+NL+'='.repeat(40)+NL+'Status: '+statusText+NL+'Service: '+svc+NL+'Severity: '+sev+NL+'Time: '+now+NL+NL+'UPDATE'+NL+'------'+NL+body+NL+NL+'---'+NL+'NEXT UPDATE: '+(status==='resolved'?'None planned':'[Time]')+NL+'Updated by: '+org+' Operations Team'+NL+NL+'[Post to: your-status-page.com or equivalent]';
 
   var spEl=document.getElementById('status_page_out');
   if(spEl)spEl.textContent=output;
@@ -9013,7 +9075,7 @@ function renderActions(){
   var list=document.getElementById('actionList');
   if(!list)return;
   if(actionItems.length===0){
-    list.innerHTML='<div style="font-size:12px;color:var(--text2);padding:4px 0">No actions yet. Add items below or generate outputs.</div>';
+    list.innerHTML='<div style="font-size:12px;color:var(--text2);padding:4px 0">No actions yet. Add them below and they stay here until you clear them.</div>';
     return;
   }
   var open=actionItems.filter(function(a){return !a.done;});
@@ -10608,6 +10670,8 @@ function updateCRType(){
   var type=document.getElementById('cr_type')?.value||'normal';
   var ecabPanel=document.getElementById('ecabPanel');
   if(ecabPanel)ecabPanel.classList.toggle('show',type==='emergency');
+  var pir=document.getElementById('cr_pir_required');
+  if(pir)pir.value={emergency:'mandatory',standard:'no'}[type]||'recommended';
 }
 
 function checkChangeFreezeWindow(){
@@ -10925,6 +10989,8 @@ function validateAndGoTo7(){
   setTimeout(function(){if(typeof scrollToFirstError==='function')scrollToFirstError();},50);
 }
 
+// ServiceNow date and time format: YYYY-MM-DD HH:MM:SS
+function snDate(v){return /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)?v.replace('T',' ')+':00':v;}
 function generateCROutput(){
   var NL=String.fromCharCode(10);
   var g2=function(id){var el=document.getElementById(id);return el?(el.value||'').trim():'';};
@@ -10959,8 +11025,8 @@ function generateCROutput(){
     '[u_change_manager]: '+g2('cr_manager')+NL+
     '[cmdb_ci]: '+g2('cr_ci')+NL+
     '[service_offering]: '+g2('cr_service')+NL+
-    '[start_date]: '+g2('cr_start')+NL+
-    '[end_date]: '+g2('cr_end')+NL+
+    '[start_date]: '+snDate(g2('cr_start'))+NL+
+    '[end_date]: '+snDate(g2('cr_end'))+NL+
     '[u_change_window]: '+g2('cr_window')+NL+
     'Problem: '+g2('cr_problem')+' (set [rfc] on the problem to this change)'+NL+
     'Incident: '+g2('cr_incident')+' (set [rfc] on the incident to this change)'+NL+NL+
@@ -16474,7 +16540,7 @@ function executeResetAll(){
   // Reset state variables
   selectedSev='';
   if(typeof slaInterval!=='undefined'&&slaInterval){clearInterval(slaInterval);slaInterval=null;}
-  if(typeof slaPaused!=='undefined')slaPaused=false;
+  resetIncidentCarryover();
   reassignments=[];customFields=[];kiEntries=[];
   // Reset UI
   if(typeof goToStage==='function')goToStage(1);
@@ -16739,6 +16805,10 @@ function generateHandoverPack(){
     var acts=JSON.parse(localStorage.getItem('itsm_actions')||'[]');
     openActions=acts.filter(function(a){return !a.done;}).map(function(a){return '  • '+a.text+(a.owner?' ['+a.owner+']':'')+(a.due?' — due '+a.due:'');});
   }catch(e){}
+  // Follow-up actions from the RCA count as open even if nobody has added them to the tracker
+  [[g('rca_fix'),g('pr_owner'),g('pr_targetdate')]].concat(g('rca_actions').split('\n').map(function(a){return [a.trim(),'',''];})).forEach(function(a){
+    if(a[0]&&!(actionItems||[]).some(function(x){return x.text===a[0];}))openActions.push('  • '+a[0]+(a[1]?' ['+a[1]+']':'')+(a[2]?' — due '+a[2]:''));
+  });
   var slaRemaining='[SLA clock not active]';
   var slaEl=document.getElementById('slaTime');
   if(slaEl&&slaEl.textContent&&slaEl.textContent!==':00'){slaRemaining=slaEl.textContent;}
@@ -16755,7 +16825,8 @@ function generateHandoverPack(){
     'Service:       '+svc,
     'Severity:      '+sev,
     'Started:       '+started,
-    'SLA remaining: '+slaRemaining,
+    (g('i_resolved')?'Resolved:      '+new Date(g('i_resolved')).toLocaleString('en-GB'):''),
+    'SLA position:  '+slaRemaining+(g('i_resolved')&&incidentSLABreach()==='No'?' to spare when resolved':''),
     '',
     'WHAT HAPPENED',
     '─────────────',
@@ -16776,8 +16847,8 @@ function generateHandoverPack(){
     '──────────────────────────────────────',
     '  □ Confirm incident ownership in ServiceNow',
     '  □ Review open actions above and update owners',
-    '  □ Check SLA position — escalate if < 20% remaining',
-    '  □ Post bridge update within 15 minutes of handover',
+    (g('i_resolved')?'  □ Confirm service is still stable':'  □ Check SLA position — escalate if < 20% remaining'),
+    (g('i_resolved')?'  □ Confirm the review meeting is booked':'  □ Post bridge update within 15 minutes of handover'),
     '',
     '─────────────────────────────────────────────',
     'Generated by ITSM Workflow Intelligence v25'
@@ -17594,7 +17665,7 @@ function generatePreflightFindings(){
   var rcaRoot=g('rca_rootcause')||'';
   var rcaFix=g('rca_fix')||'';
   var sev=selectedSev||'';
-  var tlCount=typeof timelineEvents!=='undefined'?timelineEvents.length:0;
+  var tlCount=typeof timelineEvents!=='undefined'?timelineEvents.filter(function(e){return !e.step;}).length:0;
   var decCount=typeof decisionLog!=='undefined'?decisionLog.length:0;
   var score=typeof calcScore==='function'?calcScore():0;
 
@@ -17642,7 +17713,7 @@ function generatePreflightFindings(){
 
   // POSITIVE — things that are well done
   if(tlCount>3)
-    findings.push(f('pf-good','✅','Strong incident timeline ('+tlCount+' entries)','Chronological record is complete. PIR and handover pack will have excellent traceability.'));
+    findings.push(f('pf-good','✅','Strong incident timeline ('+tlCount+' entries)','Check that the key moments are all there before you rely on it for the PIR.'));
   if(decCount>0)
     findings.push(f('pf-good','✅','Decision log populated ('+decCount+' entries)','Audit trail captured. These feed directly into the PIR.'));
   if(obs&&obs.trim().length>30&&svc&&started)
@@ -18369,7 +18440,7 @@ window.addEventListener('load',()=>{
 <div id="afterActionModal" role="dialog" aria-modal="true" aria-label="After-action capture">
   <div class="aa-box">
     <div class="aa-title">⚡ After-Action Capture — 3 minutes while it's fresh</div>
-    <div class="aa-sub">Incident resolved. Research shows lesson retention drops 70% after 2 hours. Five questions — answers feed directly into your PIR and handover pack. Skip any you cannot answer right now.</div>
+    <div class="aa-sub">Incident resolved. Capture what you learned while it is fresh. Five questions — answers feed directly into your PIR and handover pack. Skip any you cannot answer right now.</div>
     <div class="aa-q">
       <div class="aa-q-label"><span class="aa-q-num">1</span>What was the first intervention that actually worked?</div>
       <textarea id="aa_q1" placeholder="e.g. Restarting the connection pool released the deadlock — all other attempts made things worse"></textarea>
@@ -18499,6 +18570,11 @@ window.addEventListener('load',()=>{
         <div class="changelog-item">Status Page Update now appears on the outputs screen and is included when you copy, download or sanitise outputs</div>
         <div class="changelog-item">The Simple issue choice on the welcome screen now turns on Lite Mode</div>
         <div class="changelog-item">Lite Mode no longer hides the Sessions bar behind the menu</div>
+        <div class="changelog-item">SLA clock stops at the resolved time, and every output now reports the same SLA result</div>
+        <div class="changelog-item">A regulatory answer at triage now carries through to every output</div>
+        <div class="changelog-item">ServiceNow state, record numbers and change dates follow what you entered</div>
+        <div class="changelog-item">PIR separates logged events from the tool’s own progress, and nothing carries over into the next incident</div>
+        <div class="changelog-item">Stage numbers match the header, and two unsourced claims are removed</div>
         <div class="changelog-item">Guided tour no longer opens over the welcome screen. Choose the explore option or press ? to start it</div>
         <div class="changelog-item">Weekly monitor: matches whole words in headlines, reports a source that returns nothing as an error, and links each notice to its own source</div>
       </div>
