@@ -3314,7 +3314,7 @@ const dtPayload = {
   "ProblemTitle": "Response time degradation on payment-service",
   "State": "OPEN",
   "ProblemSeverity": "PERFORMANCE",
-  "ImpactedEntities": "payment-service, checkout-api",
+  "ImpactedEntities": [{"type": "SERVICE", "name": "payment-service", "entity": "SERVICE-1A2B3C"}],
   "ProblemDetailsText": "Response time P90 exceeded threshold (4200ms vs 2000ms baseline)"
 };
 
@@ -3854,9 +3854,9 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
     <div class="card-title">Change Type
       <span class="tooltip-wrap"><span class="tooltip-icon">?</span>
       <span class="tooltip-box"><strong>ITIL 4 definitions:</strong><br>
-      <strong>Standard:</strong> Pre-approved, low-risk, well-understood. Follows a documented procedure. No CAB approval required.<br>
-      <strong>Normal:</strong> Requires assessment and authorisation. Goes through full CAB process. Most planned changes are Normal.<br>
-      <strong>Emergency:</strong> Must be implemented urgently to restore service or prevent significant impact. ECAB rather than full CAB. Higher scrutiny post-implementation.<br><br>
+      <strong>Standard:</strong> Low-risk, pre-authorised, well understood and fully documented. Needs no further authorisation each time.<br>
+      <strong>Normal:</strong> Scheduled, assessed and authorised following a process. The change authority depends on the type and risk of the change: it can be a peer reviewer, team lead, change manager or CAB.<br>
+      <strong>Emergency:</strong> Must be implemented as soon as possible, for example to resolve an incident or apply a security patch. Still assessed and authorised, often by a separate change authority (many organisations call it an ECAB).<br><br>ITIL 4 requires a change authority for each type of change. It does not require a CAB.<br><br>
       Your organisation may use different terminology or approval thresholds. Note any differences in the override field below.</span>
       </span>
     </div>
@@ -3864,17 +3864,17 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       <button class="cr-type-btn" id="crStandaloneType_standard" onclick="setStandaloneCRType('standard')">
         <div style="font-size:18px;margin-bottom:4px">✅</div>
         <div style="font-weight:600">Standard</div>
-        <div style="font-size:10px;opacity:0.75;margin-top:2px">Pre-approved · Low risk · No CAB</div>
+        <div style="font-size:10px;opacity:0.75;margin-top:2px">Pre-authorised · Low risk · Documented</div>
       </button>
       <button class="cr-type-btn" id="crStandaloneType_normal" onclick="setStandaloneCRType('normal')">
         <div style="font-size:18px;margin-bottom:4px">📋</div>
         <div style="font-weight:600">Normal</div>
-        <div style="font-size:10px;opacity:0.75;margin-top:2px">Assessed · CAB authorised · Planned</div>
+        <div style="font-size:10px;opacity:0.75;margin-top:2px">Scheduled · Assessed · Authorised by risk</div>
       </button>
       <button class="cr-type-btn" id="crStandaloneType_emergency" onclick="setStandaloneCRType('emergency')">
         <div style="font-size:18px;margin-bottom:4px">🚨</div>
         <div style="font-weight:600">Emergency</div>
-        <div style="font-size:10px;opacity:0.75;margin-top:2px">Urgent · ECAB · Enhanced PIR</div>
+        <div style="font-size:10px;opacity:0.75;margin-top:2px">Urgent · Fast authorisation · Review after</div>
       </button>
     </div>
     <div class="cr-itil-note" id="crStandaloneItilNote">
@@ -4149,7 +4149,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
   <div class="card" id="scrCabCard">
     <div class="card-title">Approvals
       <span class="tooltip-wrap"><span class="tooltip-icon">?</span>
-      <span class="tooltip-box">Standard changes typically require minimal approval. Normal changes require CAB review. Emergency changes use ECAB. Your organisation may have different approval chains — record actual approvers here regardless of the process used.</span>
+      <span class="tooltip-box">Standard changes are pre-authorised. Normal changes are authorised by a change authority that matches their risk, which may be a CAB. Emergency changes often have their own change authority, such as an ECAB. Record the actual approvers here, whatever process your organisation uses.</span>
       </span>
     </div>
     <div class="form-grid">
@@ -4192,7 +4192,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       <div class="form-group"><label>PIR required?</label>
         <select id="scr_pir_required" oninput="autosave()">
           <option value="yes_mandatory">Yes — mandatory (emergency change)</option>
-          <option value="yes_recommended">Yes — recommended</option>
+          <option value="yes_recommended" selected>Yes — recommended</option>
           <option value="no">No — standard change, exempt</option>
         </select></div>
       <div class="form-group"><label>PIR scheduled date</label>
@@ -4724,7 +4724,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
         <input id="i_problem_id" placeholder="PRB number if this links to a known problem" oninput="autosave()">
       </div>
       <div class="form-group">
-        <label>Estimated Users Affected <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_users_affected]</span></label>
+        <label>Estimated Users Affected <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_users_affected, custom field]</span></label>
         <input id="i_usersnum" placeholder="e.g. ~2,500" oninput="autosave()">
       </div>
       <div class="form-group">
@@ -4768,6 +4768,19 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
         <label>Resolution Code <span style="font-size:10px;color:var(--text3)">[ServiceNow: close_code — mandatory on resolve]</span></label>
         <select id="i_close_code" onchange="autosave()">
           <option value="">Select when resolving...</option>
+          <optgroup label="Current ServiceNow defaults">
+          <option>Solution provided</option>
+          <option>Workaround provided</option>
+          <option>Resolved by caller</option>
+          <option>Resolved by request</option>
+          <option>Resolved by change</option>
+          <option>Resolved by problem</option>
+          <option>Known error</option>
+          <option>No resolution provided</option>
+          <option>Duplicate</option>
+          <option>User error</option>
+          </optgroup>
+          <optgroup label="Older instances">
           <option>Solved (Work Around)</option>
           <option>Solved (Permanently)</option>
           <option>Solved Remotely (Work Around)</option>
@@ -4775,8 +4788,9 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
           <option>Not Solved (Not Reproducible)</option>
           <option>Not Solved (Too Costly)</option>
           <option>Closed/Resolved by Caller</option>
+          </optgroup>
         </select>
-        <div class="field-hint">Resolution code is mandatory in ServiceNow when moving to Resolved state</div>
+        <div class="field-hint">Mandatory by default in ServiceNow when resolving. Values vary by instance, so pick the list that matches yours</div>
       </div>
     </div>
     <div id="mttaDisplay" class="score-display" style="margin-top:10px;display:none;background:rgba(59,130,246,0.05)">
@@ -5020,7 +5034,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
     <div class="card-title">Technical Context <span style="font-size:10px;color:var(--text3);font-weight:400">— helps engineering teams and flows into all outputs</span></div>
     <div class="form-grid">
       <div class="form-group">
-        <label>Environment <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_environment]</span></label>
+        <label>Environment <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_environment, custom field]</span></label>
         <select id="tc_environment" onchange="autosave()">
           <option value="">Not specified</option>
           <option>Production</option>
@@ -5031,7 +5045,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
         </select>
       </div>
       <div class="form-group">
-        <label>Infrastructure Type <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_infra_type]</span></label>
+        <label>Infrastructure Type <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_infra_type, custom field]</span></label>
         <select id="tc_infra" onchange="autosave()">
           <option value="">Not specified</option>
           <option>Cloud (public)</option>
@@ -5089,12 +5103,12 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
   <div class="card lite-hide" id="diagCard">
     <div class="card-title">Diagnosis and Workaround</div>
     <div class="form-group" style="margin-bottom:12px">
-      <label>Initial Diagnosis <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_initial_diagnosis]</span></label>
+      <label>Initial Diagnosis <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_initial_diagnosis, custom field]</span></label>
       <textarea id="i_diagnosis" placeholder="What do you believe is causing this? What has been checked?" rows="3" oninput="autosave()"></textarea>
     </div>
     <div class="form-grid">
       <div class="form-group">
-        <label>Workaround Available? <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_workaround_available]</span></label>
+        <label>Workaround Available? <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_workaround_available, custom field]</span></label>
         <select id="i_wa_avail" onchange="autosave()">
           <option value="no">No workaround available</option>
           <option value="partial">Partial workaround</option>
@@ -5102,7 +5116,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
         </select>
       </div>
       <div class="form-group">
-        <label>Workaround Description <span style="font-size:10px;color:var(--text3)">[ServiceNow: workaround]</span></label>
+        <label>Workaround Description <span style="font-size:10px;color:var(--text3)">[ServiceNow: workaround on the problem record; custom on incident]</span></label>
         <input id="i_workaround" placeholder="Describe the workaround" oninput="autosave()">
       </div>
     </div>
@@ -5239,13 +5253,13 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       <div class="field-error-msg" id="err_prs">Problem statement is required</div>
     </div>
     <div class="form-grid">
-      <div class="form-group"><label>Affected Services <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_affected_services]</span></label><input id="pr_services" placeholder="All impacted services" oninput="autosave()"></div>
-      <div class="form-group"><label>Related Incident Numbers <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_related_incidents]</span></label><input id="pr_incidents" placeholder="e.g. INC0012345" oninput="autosave()"></div>
+      <div class="form-group"><label>Affected Services <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_affected_services, custom field]</span></label><input id="pr_services" placeholder="All impacted services" oninput="autosave()"></div>
+      <div class="form-group"><label>Related Incident Numbers <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_related_incidents, custom field]</span></label><input id="pr_incidents" placeholder="e.g. INC0012345" oninput="autosave()"></div>
       <div class="form-group"><label>Problem Owner <span style="font-size:10px;color:var(--text3)">[ServiceNow: assigned_to]</span></label><input id="pr_owner" placeholder="Accountable person" oninput="autosave()"></div>
       <div class="form-group"><label>Target Resolution Date</label><input type="date" id="pr_targetdate" onchange="autosave()"></div>
     </div>
     <div class="form-group" style="margin-top:12px">
-      <label>Known Error Description <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_known_error_description]</span></label>
+      <label>Known Error Description <span style="font-size:10px;color:var(--text3)">[ServiceNow: known_error (tick box); details in cause_notes]</span></label>
       <textarea id="pr_knownerror" placeholder="If root cause is known but no permanent fix exists, document the known error and confirmed workaround" rows="3" oninput="autosave()"></textarea>
     </div>
   </div>
@@ -5300,7 +5314,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
   <div class="card" style="margin-top:14px">
     <div class="card-title">Root Cause and Fix</div>
     <div class="form-group" style="margin-bottom:12px">
-      <label>Root Cause Statement <span class="req">*</span> <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_root_cause]</span></label>
+      <label>Root Cause Statement <span class="req">*</span> <span style="font-size:10px;color:var(--text3)">[ServiceNow: cause_notes]</span></label>
       <textarea id="rca_rootcause" placeholder="Summarise the confirmed root cause — fixing this prevents recurrence" rows="3" oninput="autosave()"></textarea>
       <div class="field-error-msg" id="err_rc">Root cause statement is required</div>
     </div>
@@ -5309,7 +5323,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       <textarea id="rca_contributing" placeholder="Environmental, process, tooling or human factors that made the incident worse" rows="2" oninput="autosave()"></textarea>
     </div>
     <div class="form-group">
-      <label>Permanent Fix Required <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_fix_description]</span></label>
+      <label>Permanent Fix Required <span style="font-size:10px;color:var(--text3)">[ServiceNow: fix_notes]</span></label>
       <textarea id="rca_fix" placeholder="Describe the permanent fix. This will pre-fill the Change Request in Stage 5." rows="3" oninput="autosave();prefillCR()"></textarea>
     </div>
   </div>
@@ -5345,11 +5359,11 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       A Change Request (RFC) is the formal record authorising a change to production systems. Unlike incident management which restores service, change management controls how the environment is modified to prevent future issues and ensure stability.<br><br>
       <strong>Three change types — each with a different approval path:</strong>
       <ul>
-        <li><strong>Standard</strong> — pre-approved, low risk, repeatable. Follows a documented procedure. No individual CAB review each time. Examples: routine patch application, certificate renewal, pre-approved configuration change. Fastest path — can proceed once the standard change template is confirmed applicable.</li>
-        <li><strong>Normal</strong> — requires full risk assessment, planning, CAB review and approval before implementation. Used for anything not pre-approved and not an emergency. Examples: application deployments, infrastructure changes, database schema changes, network configuration updates. CAB may meet weekly or bi-weekly — plan accordingly.</li>
-        <li><strong>Emergency</strong> — urgent changes to restore service or prevent imminent outage. Expedited via ECAB (Emergency CAB). Approval may occur after implementation in the most critical cases. Every emergency change must be followed by a full review and PIR.</li>
+        <li><strong>Standard</strong> — low risk, pre-authorised, repeatable and fully documented. No further authorisation needed each time. Examples: routine patch application, certificate renewal, pre-approved configuration change. Fastest path — can proceed once the standard change template is confirmed applicable.</li>
+        <li><strong>Normal</strong> — scheduled, assessed and authorised before implementation, by a change authority that matches the risk. Low-risk changes can be authorised by a peer or team lead, higher-risk ones by a change manager or CAB. Used for anything not pre-authorised and not an emergency. Examples: application deployments, infrastructure changes, database schema changes, network configuration updates. If yours goes to a CAB, plan around its meeting dates.</li>
+        <li><strong>Emergency</strong> — must be implemented as soon as possible, for example to resolve an incident or apply a security patch. Assessment and authorisation are expedited, often through a separate change authority such as an ECAB (Emergency CAB). Some organisations let the record be completed afterwards in the most critical cases. Follow every emergency change with a review.</li>
       </ul>
-      <strong>The CAB's job</strong> is not to block changes — it is to ensure the right people have reviewed the risk, the implementation plan is complete, and a rollback plan exists before anything touches production.<br><br>
+      <strong>ITIL 4 and the CAB:</strong> ITIL 4 calls whoever authorises a change the change authority. A CAB is one form of it, not a requirement for every change.<br><br><strong>The change authority's job</strong> is not to block changes — it is to ensure the right people have reviewed the risk, the implementation plan is complete, and a rollback plan exists before anything touches production.<br><br>
       <strong>Key principle:</strong> A rollback plan is not optional. If you cannot describe how to undo this change within the agreed rollback window, the change should not be approved.<br><br>
       <a href="https://www.servicenow.com/community/itsm-forum/change-management-in-servicenow-everything-you-need-to-know/m-p/3439058" target="_blank">ServiceNow Change Management guide ↗</a> &nbsp;
       <a href="https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1" target="_blank">ITIL certifications and guidance (PeopleCert) ↗</a>
@@ -5364,7 +5378,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       <div class="cl-line" id="cll_1"></div>
       <div class="cl-step"><div class="cl-dot" id="cl_assess">2</div><div class="cl-label">Assess</div></div>
       <div class="cl-line" id="cll_2"></div>
-      <div class="cl-step"><div class="cl-dot" id="cl_cab">3</div><div class="cl-label">CAB Review</div></div>
+      <div class="cl-step"><div class="cl-dot" id="cl_cab">3</div><div class="cl-label">Authorise</div></div>
       <div class="cl-line" id="cll_3"></div>
       <div class="cl-step"><div class="cl-dot" id="cl_approve">4</div><div class="cl-label">Approved</div></div>
       <div class="cl-line" id="cll_4"></div>
@@ -5392,12 +5406,12 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
     <div class="form-grid">
       <div class="form-group">
         <label>Change Type <span style="font-size:10px;color:var(--text3)">[ServiceNow: type]</span>
-          <span class="tooltip-wrap"><span class="tooltip-icon">?</span><span class="tooltip-box"><strong>Standard:</strong> Pre-authorised, repeatable, low risk. No individual CAB approval needed. Fastest path — confirm this is genuinely standard before using.<br><strong>Normal:</strong> Full lifecycle — risk assessment, CAB review, approval. Most changes are Normal.<br><strong>Emergency:</strong> Must be implemented urgently. ECAB approval. Full review after. Should not be used to bypass governance on planned changes.</span></span>
+          <span class="tooltip-wrap"><span class="tooltip-icon">?</span><span class="tooltip-box"><strong>Standard:</strong> Pre-authorised, repeatable, low risk. No further authorisation needed. Fastest path — confirm the change really is standard before using.<br><strong>Normal:</strong> Scheduled, assessed and authorised by a change authority that matches the risk (peer, team lead, change manager or CAB).<br><strong>Emergency:</strong> Must be implemented as soon as possible. Expedited authorisation, often by an ECAB. Review after. Should not be used to bypass governance on planned changes.</span></span>
         </label>
         <select id="cr_type" onchange="autosave();updateCRType()">
-          <option value="normal">Normal — full CAB approval required</option>
-          <option value="standard">Standard — pre-approved low-risk</option>
-          <option value="emergency">Emergency — urgent ECAB approval</option>
+          <option value="normal">Normal — assessed and authorised by risk</option>
+          <option value="standard">Standard — pre-authorised, low risk</option>
+          <option value="emergency">Emergency — expedited authorisation</option>
         </select>
       </div>
       <div class="form-group">
@@ -5422,7 +5436,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
         <input id="cr_lead" placeholder="Person responsible for implementation" oninput="autosave()">
       </div>
       <div class="form-group">
-        <label>Change Manager <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_change_manager]</span></label>
+        <label>Change Manager <span style="font-size:10px;color:var(--text3)">[ServiceNow: u_change_manager, custom field]</span></label>
         <input id="cr_manager" placeholder="Change manager overseeing this RFC" oninput="autosave()">
       </div>
       <div class="form-group">
@@ -5446,11 +5460,11 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
         <input id="cr_window" placeholder="e.g. Saturday 01:00-05:00, outside business hours, maintenance window" oninput="autosave()">
       </div>
       <div class="form-group">
-        <label>Linked Problem Record <span style="font-size:10px;color:var(--text3)">[ServiceNow: problem_id]</span></label>
+        <label>Linked Problem Record <span style="font-size:10px;color:var(--text3)">[ServiceNow: set rfc on the problem to this change]</span></label>
         <input id="cr_problem" placeholder="PRB number this change resolves" oninput="autosave()">
       </div>
       <div class="form-group">
-        <label>Linked Incident <span style="font-size:10px;color:var(--text3)">[ServiceNow: caused_by_change]</span></label>
+        <label>Linked Incident <span style="font-size:10px;color:var(--text3)">[ServiceNow: set rfc on the incident to this change]</span></label>
         <input id="cr_incident" placeholder="INC number if this change resolves an incident" oninput="autosave()">
       </div>
       <div class="form-group">
@@ -5479,7 +5493,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
   <!-- RISK ASSESSMENT -->
   <div class="card">
     <div class="card-title">Risk Assessment
-      <span class="tooltip-wrap"><span class="tooltip-icon">?</span><span class="tooltip-box">Risk assessment determines the approval path for this change. ServiceNow can calculate risk automatically based on these factors. Score each factor honestly — understating risk to get faster approval is a governance failure and puts production at risk. The CAB will challenge unrealistic risk assessments.<br><br>Risk score: 0-30 = Low (expedited review), 31-60 = Medium (standard CAB), 61-100 = High (full CAB + senior approval)</span></span>
+      <span class="tooltip-wrap"><span class="tooltip-icon">?</span><span class="tooltip-box">Risk assessment determines the approval path for this change. ServiceNow can calculate risk automatically based on these factors. Score each factor honestly — understating risk to get faster approval is a governance failure and puts production at risk. Whoever authorises the change will challenge an unrealistic risk assessment.<br><br>Risk score: 0-30 = Low (local or expedited authorisation), 31-60 = Medium (change manager or CAB), over 60 = High (CAB and senior approval). These are this tool's suggested routes, not ITIL rules. Use your own policy where it differs</span></span>
     </div>
     <div id="riskScoreDisplay" class="risk-score-display">
       <div class="risk-score-num" id="riskScoreNum">0</div>
@@ -5568,7 +5582,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
   <!-- APPROVAL MATRIX -->
   <div class="card">
     <div class="card-title">Approvals and CAB Submission
-      <span class="tooltip-wrap"><span class="tooltip-icon">?</span><span class="tooltip-box">Different risk levels and change types require different approvers. In ServiceNow, approvers are notified automatically when the change moves to the Assess state. Ensure all approvers are named — a change with an unnamed approver will stall.<br><br>CAB typically meets weekly. Submit the RFC at least 5 business days before the planned implementation window. Emergency CAB (ECAB) can convene within hours but requires senior management escalation.</span></span>
+      <span class="tooltip-wrap"><span class="tooltip-icon">?</span><span class="tooltip-box">Different risk levels and change types require different approvers. In ServiceNow, approvers are notified automatically when the change moves to the Assess state. Ensure all approvers are named — a change with an unnamed approver will stall.<br><br>If your change goes to a CAB, check its meeting dates and submission deadline. Many meet weekly and ask for several working days' notice. An Emergency CAB (ECAB) or on-call change authority can decide within hours.</span></span>
     </div>
 
     <div class="approval-matrix">
@@ -5616,7 +5630,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
         Emergency CAB (ECAB) Process
       </div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.65">Emergency changes bypass standard CAB scheduling. They require escalated approval and must be followed by a full post-implementation review.</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.65">Emergency changes do not wait for a scheduled CAB. They still need authorisation from the emergency change authority, and should be followed by a post-implementation review.</div>
       <div class="form-grid">
         <div class="form-group">
           <label style="font-size:11px">ECAB Approver (Senior Management)</label>
@@ -5632,7 +5646,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
         </div>
       </div>
       <div style="padding:8px 10px;background:rgba(239,68,68,0.07);border-radius:5px;font-size:11px;color:var(--red);margin-top:6px">
-        ⚠ Emergency changes must be reviewed in the next standard CAB meeting. A PIR is mandatory regardless of outcome. Document all actions taken during implementation with timestamps.
+        ⚠ Review every emergency change afterwards, whatever the outcome. Many organisations also take it to the next CAB. Document all actions taken during implementation with timestamps.
       </div>
     </div>
   </div>
@@ -5967,7 +5981,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       <div class="accordion-body open">
         <div class="output-content" id="sn_out">Generating...</div>
         <div class="wdtg-panel"><div class="wdtg-header" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.wdtg-arrow').textContent=this.nextElementSibling.classList.contains('open')?'▲':'▼'"><span>📍 Where does this go? — step-by-step navigation</span><span class="wdtg-arrow">▼</span></div><div class="wdtg-body"><div class="wdtg-platform"><div class="wdtg-platform-title wdtg-sn">◆ ServiceNow — primary target</div><div class="wdtg-path">SOW: Incident Mgmt → Create New → <b>Overview tab</b>: Short Desc, Category, Urgency, Impact, Assignment Group → <b>Details tab</b>: Description, CI, Service Offering, Workaround → <b>Resolution</b>: Close Code (mandatory). Priority auto-calculates from Urgency+Impact. Set Service Offering before CI.</div></div><div class="wdtg-platform"><div class="wdtg-platform-title wdtg-jira">◆ Jira / JSM</div><div class="wdtg-path">JSM: Service project → Create → Incident → Summary + Description → Priority + Components. Link to INC number.</div></div><div class="wdtg-platform"><div class="wdtg-platform-title wdtg-other">◆ Other platforms</div><div class="wdtg-path">Short Description=Summary. Urgency+Impact=Priority. Assignment Group=Team/Queue. CI=Asset/Service.</div></div></div></div>
-        <div class="integration-box" style="margin:0 14px 14px"><div class="integration-title">ServiceNow API</div><div class="integration-content">POST to <span class="api-field">/api/now/table/incident</span>. Key fields: <span class="api-field">short_description</span> <span class="api-field">description</span> <span class="api-field">urgency</span> <span class="api-field">impact</span> <span class="api-field">assignment_group</span> <span class="api-field">cmdb_ci</span> <span class="api-field">category</span>. Use OAuth2 with ServiceNow Inbound REST Message. Human review gate recommended before API call triggers.</div></div>
+        <div class="integration-box" style="margin:0 14px 14px"><div class="integration-title">ServiceNow API</div><div class="integration-content">POST to <span class="api-field">/api/now/table/incident</span>. Key fields: <span class="api-field">short_description</span> <span class="api-field">description</span> <span class="api-field">urgency</span> <span class="api-field">impact</span> <span class="api-field">assignment_group</span> <span class="api-field">cmdb_ci</span> <span class="api-field">category</span>. Authenticate with OAuth 2.0 against the inbound Table API. Human review gate recommended before API call triggers.</div></div>
       </div>
     </div>
     <div class="accordion-item lite-hide" id="acc_jira_bug_out">
@@ -5978,7 +5992,7 @@ window.ITSMTool.loadWebhookPayload(ghPayload, 'github_actions');</div>
       <div class="accordion-body">
         <div class="output-content" id="jira_bug_out">Generating...</div>
         <div class="wdtg-panel"><div class="wdtg-header" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.wdtg-arrow').textContent=this.nextElementSibling.classList.contains('open')?'▲':'▼'"><span>📍 Where does this go? — step-by-step navigation</span><span class="wdtg-arrow">▼</span></div><div class="wdtg-body"><div class="wdtg-platform"><div class="wdtg-platform-title wdtg-sn">◆ ServiceNow — primary target</div><div class="wdtg-path">Not a ServiceNow record. In SN: Related Records tab → link external Jira ticket. ServiceNow Spoke for Jira can auto-create if configured.</div></div><div class="wdtg-platform"><div class="wdtg-platform-title wdtg-jira">◆ Jira / JSM</div><div class="wdtg-path">Jira: Create → Bug → Summary ([SEV] title) → Description (full block) → Labels → Linked Issues (INC number). Assign to engineering team.</div></div></div></div>
-        <div class="integration-box" style="margin:0 14px 14px"><div class="integration-title">Jira REST API</div><div class="integration-content">POST to <span class="api-field">/rest/api/3/issue</span>. Fields: <span class="api-field">summary</span> <span class="api-field">description</span> <span class="api-field">issuetype: Bug</span> <span class="api-field">priority</span> <span class="api-field">labels</span> <span class="api-field">components</span>. ServiceNow Spoke for Jira can automate creation — this tool provides enriched field data that native integration typically loses.</div></div>
+        <div class="integration-box" style="margin:0 14px 14px"><div class="integration-title">Jira REST API</div><div class="integration-content">POST to <span class="api-field">/rest/api/3/issue</span>. Fields: <span class="api-field">project</span> <span class="api-field">summary</span> <span class="api-field">description</span> <span class="api-field">issuetype: Bug</span> <span class="api-field">priority</span> <span class="api-field">labels</span> <span class="api-field">components</span>. In v3 the description must be Atlassian Document Format (JSON), not plain text. ServiceNow Spoke for Jira can automate creation — this tool provides enriched field data that native integration typically loses.</div></div>
       </div>
     </div>
     <div class="accordion-item lite-hide" id="acc_jira_story_out">
@@ -6017,7 +6031,7 @@ In ServiceNow: Problem Record links to the Jira Story via the Related Records ta
       <div class="accordion-body">
         <div class="output-content" id="conf_out">Generating...</div>
         <div class="wdtg-panel"><div class="wdtg-header" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.wdtg-arrow').textContent=this.nextElementSibling.classList.contains('open')?'▲':'▼'"><span>📍 Where does this go? — step-by-step navigation</span><span class="wdtg-arrow">▼</span></div><div class="wdtg-body"><div class="wdtg-platform"><div class="wdtg-platform-title wdtg-sn">◆ ServiceNow — primary target</div><div class="wdtg-path">Not a ServiceNow record. In SN: Problem Record → Knowledge tab → link Confluence page once created.</div></div><div class="wdtg-platform"><div class="wdtg-platform-title wdtg-conf">◆ Confluence</div><div class="wdtg-path">Confluence: PIR space → Create Page → parent: Post-Incident Reviews/[Year] → title: PIR — [desc] — [date] → paste output. Apply PIR label.</div></div></div></div>
-        <div class="integration-box" style="margin:0 14px 14px"><div class="integration-title">Confluence API</div><div class="integration-content">POST to <span class="api-field">/wiki/rest/api/content</span>. Use <span class="api-field">type: page</span> with <span class="api-field">spaceKey</span> and <span class="api-field">parentId</span>. Body uses Confluence Storage Format (XHTML). This output is plain text for manual paste.</div></div>
+        <div class="integration-box" style="margin:0 14px 14px"><div class="integration-title">Confluence API</div><div class="integration-content">Confluence Cloud: POST to <span class="api-field">/wiki/api/v2/pages</span> with <span class="api-field">spaceId</span> (the numeric ID, not the space key), <span class="api-field">title</span>, <span class="api-field">parentId</span> and <span class="api-field">body</span> (<span class="api-field">representation: storage</span>). The older /wiki/rest/api/content address has been withdrawn on Cloud. This output is plain text for manual paste.</div></div>
       </div>
     </div>
     <div class="accordion-item lite-hide" id="acc_prob_out">
@@ -6041,6 +6055,13 @@ Nav bar → Problem → Create New<br>
         </div>
       </div>
     </div></div>
+    </div>
+    <div class="accordion-item lite-hide" id="acc_cr_out">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <div class="accordion-header-left"><span class="output-badge output-sn">ServiceNow</span><span class="accordion-title">Change Request</span></div>
+        <div class="accordion-header-right"><button class="copy-btn" onclick="event.stopPropagation();copyOutput('cr_out',this)">Copy</button><button class="dl-btn" onclick="event.stopPropagation();dlOutput('cr_out','servicenow-change-request.txt')">Download</button><span class="accordion-arrow">&#9660;</span></div>
+      </div>
+      <div class="accordion-body"><div class="output-content" id="cr_out">Generating...</div></div>
     </div>
   </div><!-- /outputAccordion -->
 </div><!-- /stage7 -->
@@ -6954,7 +6975,7 @@ function generateAllOutputs(){
   const crWindow=g('cr_window')?new Date(g('cr_window')).toLocaleString('en-GB'):'[Proposed window]';
   const crLead=g('cr_lead')||'[Change Lead]';
   const crCI=g('cr_ci')||ci;
-  const crCAB=g('cr_cab')||'Yes — full CAB approval required';
+  const crCAB=g('cr_cab')||'[true if your process sends this change to CAB]';
   const crJust=g('cr_justification')||'Permanent fix following Problem Record investigation';
   const crPrecheck=getCRPreChecks();
   const crImpl=g('cr_impl')||'[Implementation plan]';
@@ -6983,13 +7004,13 @@ function generateAllOutputs(){
 =============================
 [short_description]: ${shortdesc}
 [number]: INC[AUTO-GENERATED]
-[state]: 1 — New / In Progress
+[state]: New (1)
 [category]: ${cat}
 [subcategory]: ${subcat}
-[severity]: ${sev}
+Severity (this tool's P rating, not the ServiceNow severity field): ${sev}
 [urgency]: ${urgency}
 [impact]: ${impact}
-[priority]: ${priority}
+Target priority: ${priority} (ServiceNow sets [priority] from impact and urgency)
 [cmdb_ci]: ${ci}
 [assignment_group]: ${assigngroup}
 [assigned_to]: ${assigned}
@@ -7015,7 +7036,7 @@ ${diagnosis}
 
 ${tcBlock}
 
-[u_service_offering]: ${g('i_service_offering')||'[Service Offering]'}
+[service_offering]: ${g('i_service_offering')||'[Service Offering]'}
 [caused_by]: ${g('i_caused_by')||'[CHG number if applicable]'}
 [problem_id]: ${g('i_problem_id')||'[PRB number if applicable]'}
 [u_workaround_available]: ${waAvail}
@@ -7251,7 +7272,7 @@ Generated by ITSM Workflow Intelligence Tool v25 — https://zeus-17.github.io/i
 ============================
 [short_description]: ${prStatement}
 [number]: PRB[AUTO-GENERATED]
-[state]: 1 — Open
+[state]: New (101)
 [u_problem_type]: ${proactive}
 [u_affected_services]: ${prServices}
 [u_related_incidents]: ${prIncidents}
@@ -7265,17 +7286,17 @@ Problem identified following incident(s): ${prIncidents}
 
 ${desc}
 
-[u_root_cause]:
+[cause_notes]:
 ${rcaRoot}
 
-[u_known_error]: ${prKnownError&&prKnownError!=='Not yet identified'?'Yes':'No'}
-[u_known_error_description]:
+[known_error]: ${prKnownError&&prKnownError!=='Not yet identified'?'true':'false'}
+KNOWN ERROR DETAILS (add to cause_notes):
 ${prKnownError}
 
 [workaround]:
 ${wa}
 
-[u_fix_description]:
+[fix_notes]:
 ${rcaFix}
 
 RCA METHODOLOGY: ${rcaMethod==='fishbone'?'Fishbone / Ishikawa':'5 Whys'}
@@ -7301,12 +7322,11 @@ Generated by ITSM Workflow Intelligence Tool v25 — https://zeus-17.github.io/i
 [number]: CHG[AUTO-GENERATED]
 [type]: ${crType}
 [risk]: ${crRisk}
-[state]: 1 — New / Draft
+[state]: New (-5)
 [assigned_to]: ${crLead}
 [cmdb_ci]: ${crCI}
-[u_cab_required]: ${crCAB}
-[u_related_problem]: PRB[NUMBER]
-[u_related_incident]: INC[NUMBER]
+[cab_required]: ${crCAB}
+LINKS: set [rfc] on PRB[NUMBER] and INC[NUMBER] to this change (the link field is on those records)
 [start_date]: ${crWindow}
 
 [justification]:
@@ -8159,7 +8179,7 @@ function generatePostIncidentChecklist(){
 
   // ONGOING
   const ongoing=[];
-  if(hasCR)ongoing.push({text:'Ensure Change Request is submitted and scheduled through CAB',sub:'Track to completion — do not close Problem Record until change is deployed',due:'pic-standard',timing:'Per change schedule'});
+  if(hasCR)ongoing.push({text:'Ensure Change Request is submitted, authorised and scheduled',sub:'Track to completion — do not close Problem Record until change is deployed',due:'pic-standard',timing:'Per change schedule'});
   ongoing.push({text:'Monitor for recurrence — confirm no repeat incidents within observation period',sub:'Review in 7 and 30 days. Close Problem Record only when satisfied.',due:'pic-standard',timing:'7 and 30 days'});
   ongoing.push({text:'Update service health dashboard and incident trend analysis',sub:'Ensure the incident data is reflected in your monthly service reporting',due:'pic-standard',timing:'Next reporting cycle'});
   ongoing.push({text:'Share lessons learned with wider team',sub:'Brief team in next service review or retrospective',due:'pic-standard',timing:'Next team meeting'});
@@ -8234,6 +8254,7 @@ function regenSection(section){
   // Re-run generateAllOutputs but only update the requested section's content
   // First regenerate all outputs in memory
   generateAllOutputs();
+  generateCROutput();
   addTimelineEvent('Output regenerated: '+section,'auto');
   // Open the relevant accordion
   const sectionMap={
@@ -8368,7 +8389,7 @@ const obSteps=[
     body:'The \u{1F4CB} Reg button shows your regulatory guidance status at a glance. A blue dot appears when the automated weekly monitor detects a relevant new FCA, EBA (DORA) or GOV.UK data protection publication — click to see what changed and verify at source. Guidance is based on FCA, EBA, ICO and PeopleCert (ITIL) material and reviewed by hand at least quarterly. Full settings and organisation content URL in the Organisation panel.'},
   {target:'#nav-change',arrow:'arrow-top',pos:'below',
     title:'Standalone Change Request',
-    body:'Raise a Change Request independently of the incident workflow. Standard, Normal or Emergency — ITIL definitions shown alongside your organisation'+"'"+'s override. Six-factor risk scoring, step-builder for implementation and rollback plans, ECAB approval chain, change freeze detection. Generates a full ServiceNow CHG record.'},
+    body:'Raise a Change Request independently of the incident workflow. Standard, Normal or Emergency — ITIL definitions shown alongside your organisation'+"'"+'s override. Six-factor risk scoring, step-builder for implementation and rollback plans, emergency approval chain, change freeze detection. Generates a full ServiceNow CHG record.'},
   {target:'#nav-glossary',arrow:'arrow-top',pos:'below',
     title:'Glossary and acronym reference',
     body:'130+ terms: ITSM/ITIL, incident management, SRE, regulatory (FCA, PRA, DORA, ICO, PCI DSS), ServiceNow field names, Jira, Grafana, Dynatrace. Where terms have multiple meanings, all definitions shown. Add your organisation\u2019s own terms. Export as CSV or JSON.'},
@@ -9963,7 +9984,6 @@ String.fromCharCode(10)+
 '============================'+String.fromCharCode(10)+
 '[short_description]: '+probStmt+'\n[state]: '+getProblemStateField(g2('ret_problem_type')||'Reactive — raised from incident')+'\n[problem_state_label]: '+(g2('ret_problem_type')||'Reactive — raised from incident')+String.fromCharCode(10)+
 '[number]: PRB[AUTO-GENERATED]'+String.fromCharCode(10)+
-'[state]: 1 — Open'+String.fromCharCode(10)+
 '[u_problem_type]: '+probType+String.fromCharCode(10)+
 '[priority]: '+probPriority+String.fromCharCode(10)+
 '[assigned_to]: '+probOwner+String.fromCharCode(10)+
@@ -9974,16 +9994,16 @@ String.fromCharCode(10)+
 '[description]:'+String.fromCharCode(10)+
 probStmt+String.fromCharCode(10)+
 String.fromCharCode(10)+
-'[u_root_cause]:'+String.fromCharCode(10)+
+'[cause_notes]:'+String.fromCharCode(10)+
 rootCause+String.fromCharCode(10)+
 String.fromCharCode(10)+
 '[u_contributing_factors]:'+String.fromCharCode(10)+
 contributing+String.fromCharCode(10)+
 String.fromCharCode(10)+
-'[u_fix_description]:'+String.fromCharCode(10)+
+'[fix_notes]:'+String.fromCharCode(10)+
 permFix+String.fromCharCode(10)+
 String.fromCharCode(10)+
-(knownError?'[u_known_error]: Yes'+String.fromCharCode(10)+'[u_known_error_description]:'+String.fromCharCode(10)+knownError+String.fromCharCode(10)+String.fromCharCode(10):'')+
+(knownError?'[known_error]: true'+String.fromCharCode(10)+'KNOWN ERROR DETAILS (add to cause_notes):'+String.fromCharCode(10)+knownError+String.fromCharCode(10)+String.fromCharCode(10):'')+
 'INCIDENT TIMELINE (summary)'+String.fromCharCode(10)+
 '---------------------------'+String.fromCharCode(10)+
 timeline;
@@ -10605,11 +10625,11 @@ function calcRiskScore(){
     return;
   }
   var level=changeRiskLevel(total);
-  var verdicts={low:'Low Risk — expedited review path',medium:'Medium Risk — standard CAB approval required',high:'High Risk — full CAB + senior approval required'};
+  var verdicts={low:'Low Risk — local or expedited authorisation',medium:'Medium Risk — change manager or CAB authorisation',high:'High Risk — CAB and senior authorisation'};
   var labels={
-    low:'Score: '+total+'/120 — Standard CAB or expedited review.',
-    medium:'Score: '+total+'/120 — Full CAB review. Submit RFC at least 5 business days before planned window.',
-    high:'Score: '+total+'/120 — Senior management approval required in addition to CAB.'
+    low:'Score: '+total+'/120 — Suggested route: local change authority or expedited review.',
+    medium:'Score: '+total+'/120 — Suggested route: change manager or CAB. Check your submission deadline.',
+    high:'Score: '+total+'/120 — Suggested route: CAB plus senior management approval.'
   };
   display.className='risk-score-display '+level;
   numEl.className='risk-score-num '+level;
@@ -10623,12 +10643,12 @@ function calcRiskScore(){
 var changeLifecycleStep=0;
 var clSteps=['cl_draft','cl_assess','cl_cab','cl_approve','cl_implement','cl_review'];
 var clLines=['cll_1','cll_2','cll_3','cll_4','cll_5'];
-var clLabels=['Draft','Assess','CAB Review','Approved','Implement','PIR / Close'];
+var clLabels=['Draft','Assess','Authorise','Approved','Implement','PIR / Close'];
 var clNotes=[
   'Draft — complete all sections and advance when ready',
   'Assessment — risk scoring and approvers identified',
-  'CAB Review — RFC submitted, awaiting CAB meeting',
-  'Approved — CAB approval received, ready for implementation',
+  'Authorise — submitted, awaiting the change authority (which may be a CAB)',
+  'Approved — authorisation received, ready for implementation',
   'Implementation — change in progress, validation underway',
   'PIR / Closed — post-implementation review complete, record closed'
 ];
@@ -10910,7 +10930,7 @@ function generateCROutput(){
     'CHANGE OVERVIEW'+NL+'-'.repeat(30)+NL+
     '[short_description]: '+g2('cr_shortdesc')+NL+
     '[type]: '+type+NL+'[category]: '+g2('cr_category')+NL+
-    '[risk]: '+riskLevel+' (score: '+riskTotal+'/100)'+NL+
+    '[risk]: '+riskLevel+' (score: '+riskTotal+'/120)'+NL+
     '[assigned_to]: '+g2('cr_lead')+NL+
     '[u_change_manager]: '+g2('cr_manager')+NL+
     '[cmdb_ci]: '+g2('cr_ci')+NL+
@@ -10918,11 +10938,11 @@ function generateCROutput(){
     '[start_date]: '+g2('cr_start')+NL+
     '[end_date]: '+g2('cr_end')+NL+
     '[u_change_window]: '+g2('cr_window')+NL+
-    '[problem_id]: '+g2('cr_problem')+NL+
-    '[related_incident]: '+g2('cr_incident')+NL+NL+
+    'Problem: '+g2('cr_problem')+' (set [rfc] on the problem to this change)'+NL+
+    'Incident: '+g2('cr_incident')+' (set [rfc] on the incident to this change)'+NL+NL+
     'BUSINESS JUSTIFICATION'+NL+'-'.repeat(30)+NL+g2('cr_justification')+NL+NL+
     'RISK ASSESSMENT'+NL+'-'.repeat(30)+NL+
-    'Overall Risk: '+riskLevel+' ('+riskTotal+'/100)'+NL+
+    'Overall Risk: '+riskLevel+' ('+riskTotal+'/120)'+NL+
     'Factor scores — Blast radius: '+(parseInt(document.getElementById('rf_blast')?.value)||0)+
     ' | Complexity: '+(parseInt(document.getElementById('rf_complexity')?.value)||0)+
     ' | Reversibility: '+(parseInt(document.getElementById('rf_rollback')?.value)||0)+
@@ -10931,7 +10951,7 @@ function generateCROutput(){
     ' | Timing: '+(parseInt(document.getElementById('rf_timing')?.value)||0)+NL+
     'Risk Mitigation: '+g2('cr_risk_mitigation')+NL+NL+
     'APPROVALS'+NL+'-'.repeat(30)+NL+
-    'Technical Approver: '+g2('cr_tech_approver')+(g2('cr_tech_approver_date')?' ('+g2('cr_tech_approver_date')+'':'')+NL+
+    'Technical Approver: '+g2('cr_tech_approver')+(g2('cr_tech_approver_date')?' ('+g2('cr_tech_approver_date')+')':'')+NL+
     'Business Approver: '+g2('cr_biz_approver')+NL+
     'Change Manager: '+g2('cr_cm_approver')+NL+NL+
     'CAB SUBMISSION CHECKLIST'+NL+'-'.repeat(30)+NL+cabStatus+NL+
@@ -12564,22 +12584,22 @@ function getSNFieldDisclaimers(){
   return NL+
     'FIELD NOTES FOR SERVICENOW INSTANCE CONFIGURATION'+NL+
     '-'.repeat(50)+NL+
-    '• [u_mtta] / [u_mttr] — custom fields, not OOTB. Confirm field API names with your ServiceNow admin.'+NL+
+    '• Any field starting u_ is a custom field, not a ServiceNow default. Confirm the names with your ServiceNow admin.'+NL+
+    '• [workaround] is a default field on problem, not on incident.'+NL+
     '• [u_change_manager] — field name varies by instance; check your CHG table schema.'+NL+
     '• Priority is calculated by ServiceNow from Impact + Urgency — do not set directly.'+NL+
+    '• By default ServiceNow impact and urgency run from 1 to 3. If your instance has no 4, use 3.'+NL+
+    '• Check the calculated priority matches the target above. If not, review impact and urgency.'+NL+
+    '• Category values here are examples. Choose the closest one in your instance.'+NL+
     '• Set Service Offering before CI — the CSDM model uses Service Offering to auto-route.'+NL+
-    '• Close Code is mandatory on incident resolution — select from your instance picklist values.';
+    '• Close Code is mandatory by default on incident resolution — select from your instance picklist values.';
 }
 
 // ── BUG FIX: PROBLEM RECORD — add problem_state field ────────────
 function getProblemStateField(type){
-  if(!type||type===''){var ke=document.getElementById('pr_knownerror')?.value?.trim();if(ke)return'2 — Known Error';return'1 — Open';}
-  var states={
-    'Reactive — raised from incident':'1 — Open',
-    'Proactive — identified before causing incident':'1 — Open',
-    'Known Error — cause known, fix pending':'2 — Known Error'
-  };
-  return states[type]||'1 — Open';
+  // ServiceNow's current default states: New 101, Assess 102, Root Cause Analysis 103, Fix in Progress 104, Resolved 106, Closed 107.
+  // "Known error" is a separate true/false field (known_error), not a state.
+  return 'New (101)';
 }
 
 // ── BUG FIX: REPORTING — data validation ─────────────────────────
@@ -12786,23 +12806,25 @@ function processWebhookPayloadData(payload,source,action){
   logWebhook('Processing '+source+' payload…','ok');
   var mapped={};
   // Platform-specific normalisation
+  // Vendor payloads: field names follow each vendor's documented default payload (checked December 2026).
   if(source==='dynatrace'){
     mapped={
-      service:(payload.ImpactedEntities||payload.impactedEntities||'').split(',')[0].trim(),
+      service:firstEntityName(payload.ImpactedEntities||payload.impactedEntities||payload.ImpactedEntity),
       shortDescription:payload.ProblemTitle||payload.problemTitle||'',
       observation:(payload.ProblemDetailsText||payload.problemDetailsText||payload.ProblemTitle||''),
       severity:mapDynatraceSeverity(payload.ProblemSeverity||payload.problemSeverity||''),
       detection:'Automated monitoring — Dynatrace Davis AI',
       obsContext:{
         platform:'dynatrace',
-        alertId:payload.ProblemID||payload.problemId||'',
-        alertSeverity:(payload.ProblemSeverity||'').toUpperCase(),
+        alertId:String(payload.ProblemID||payload.problemId||payload.PID||''),
+        alertSeverity:String(payload.ProblemSeverity||'').toUpperCase(),
         aiFinding:payload.ProblemDetailsText||''
       }
     };
   } else if(source==='datadog'){
+    var ddTags=payload.tags||'',ddTag=typeof ddTags==='string'?(ddTags.match(/(?:^|,)\s*service:([^,]+)/)||[])[1]:ddTags.service;
     mapped={
-      service:payload.host||payload.tags&&payload.tags.service||'',
+      service:String(ddTag||payload.host||payload.hostname||'').trim(),
       shortDescription:payload.title||payload.body||'',
       observation:payload.body||payload.title||'',
       severity:mapDatadogSeverity(payload.priority||payload.alert_type||''),
@@ -12810,13 +12832,35 @@ function processWebhookPayloadData(payload,source,action){
       obsContext:{platform:'datadog',alertId:String(payload.id||''),aiFinding:payload.body||''}
     };
   } else if(source==='newrelic'){
+    // Workflows payload (title, impactedEntities, priority); the older notification channel names are still read
+    var nrCond=firstEntityName(payload.alertConditionNames);
     mapped={
-      service:payload.targets&&payload.targets[0]&&payload.targets[0].name||'',
-      shortDescription:payload.name||payload.condition_name||'',
-      observation:payload.details||payload.name||'',
-      severity:'P2',
+      service:firstEntityName(payload.impactedEntities||payload.targets),
+      shortDescription:payload.title||payload.name||payload.condition_name||'',
+      observation:payload.details||[payload.title||payload.name||'',nrCond&&('Condition: '+nrCond)].filter(Boolean).join(' | '),
+      severity:({CRITICAL:'P1',HIGH:'P2',MEDIUM:'P3',LOW:'P4'})[String(payload.priority||'').toUpperCase()]||'P2',
       detection:'Automated monitoring — New Relic',
-      obsContext:{platform:'newrelic',alertId:payload.id||'',aiFinding:payload.details||''}
+      obsContext:{platform:'newrelic',alertId:String(payload.id||''),aiFinding:payload.details||''}
+    };
+  } else if(source==='grafana'&&(payload.alerts||payload.commonLabels)){
+    var gA=(payload.alerts&&payload.alerts[0])||{},gL=Object.assign({},gA.labels,payload.commonLabels),gN=Object.assign({},gA.annotations,payload.commonAnnotations);
+    mapped={
+      service:gL.service||gL.job||gL.instance||'',
+      shortDescription:gN.summary||payload.title||gL.alertname||'',
+      observation:gN.description||payload.message||payload.title||'',
+      severity:mapDatadogSeverity(String(gL.severity||'').toLowerCase()),
+      detection:'Automated monitoring — Grafana',
+      obsContext:{platform:'grafana',alertId:String(gA.fingerprint||''),alertSeverity:gL.severity||''}
+    };
+  } else if(source==='pagerduty_fmt'&&payload.event&&payload.event.data){
+    var pd=payload.event.data,pdP=String(pd.priority&&pd.priority.summary||'').toUpperCase();
+    mapped={
+      service:pd.service&&pd.service.summary||'',
+      shortDescription:pd.title||'',
+      observation:pd.title||'',
+      severity:/^P[1-4]$/.test(pdP)?pdP:pdP==='P5'?'P4':pd.urgency==='low'?'P3':'P2',
+      detection:'Automated monitoring — PagerDuty',
+      obsContext:{platform:'custom',alertId:String(pd.id||'')}
     };
   } else if(source==='github_actions'){
     mapped={
@@ -12828,7 +12872,7 @@ function processWebhookPayloadData(payload,source,action){
     };
   } else if(source==='servicenow_push'){
     mapped={
-      service:payload.u_service||payload.service_offering||'',
+      service:payload.service_offering||payload.business_service||payload.u_service||'',
       shortDescription:payload.short_description||'',
       observation:payload.description||payload.short_description||'',
       ci:payload.cmdb_ci||'',
@@ -12874,11 +12918,18 @@ function processWebhookPayloadData(payload,source,action){
   logWebhook('Complete: '+count+' fields populated from '+source+' payload','ok');
 }
 
+// First name from an entity list, which vendors send as an array of objects, an array of strings or a comma-separated string.
+function firstEntityName(v){
+  if(typeof v==='string')return v.split(',')[0].trim();
+  var e=Array.isArray(v)?v[0]:v;
+  if(!e)return '';
+  return String(typeof e==='object'?(e.name||e.entityName||''):e).trim();
+}
 function mapDynatraceSeverity(sev){
   return mapDynatraceSeverityCustom(sev);
 }
 function mapDatadogSeverity(sev){
-  var m={P1:'P1',P2:'P2',P3:'P3',P4:'P4',critical:'P1',high:'P2',medium:'P3',low:'P4',
+  var m={P1:'P1',P2:'P2',P3:'P3',P4:'P4',P5:'P4',critical:'P1',high:'P2',medium:'P3',low:'P4',
     error:'P2',warning:'P3',info:'P4',ok:'P4'};
   return m[sev]||'P3';
 }
@@ -12920,8 +12971,8 @@ function clearWebhookLog(){
 function loadWebhookExample(){
   var source=document.getElementById('webhook_source')?.value||'generic';
   var examples={
-    dynatrace:'{\n  "ProblemID": "P-12345",\n  "ProblemTitle": "Response time degradation on payment-service",\n  "State": "OPEN",\n  "ProblemSeverity": "PERFORMANCE",\n  "ImpactedEntities": "payment-service, checkout-api",\n  "ProblemDetailsText": "Response time P90 exceeded 2000ms threshold. Root cause: connection pool exhaustion on PAY-DB-PROD-02."\n}',
-    datadog:'{\n  "id": 12345678,\n  "title": "[Triggered] Payment API error rate above threshold",\n  "body": "Error rate 23% exceeds threshold of 1% on payment-api service",\n  "priority": "P1",\n  "host": "payment-api-prod-01",\n  "tags": {"service": "payment-api", "env": "production"}\n}',
+    dynatrace:'{\n  "ProblemID": "P-12345",\n  "ProblemTitle": "Response time degradation on payment-service",\n  "State": "OPEN",\n  "ProblemSeverity": "PERFORMANCE",\n  "ImpactedEntities": [{"type": "SERVICE", "name": "payment-service", "entity": "SERVICE-1A2B3C"}],\n  "ProblemDetailsText": "Response time P90 exceeded 2000ms threshold. Root cause: connection pool exhaustion on PAY-DB-PROD-02."\n}',
+    datadog:'{\n  "id": 12345678,\n  "title": "[Triggered] Payment API error rate above threshold",\n  "body": "Error rate 23% exceeds threshold of 1% on payment-api service",\n  "priority": "P1",\n  "hostname": "payment-api-prod-01",\n  "tags": "service:payment-api,env:production"\n}',
     servicenow_push:'{\n  "number": "INC0012345",\n  "short_description": "Payment gateway 503 errors",\n  "cmdb_ci": "PAY-GW-PROD-01",\n  "assignment_group": "Platform Operations",\n  "urgency": "1",\n  "impact": "1",\n  "category": "Application"\n}',
     github_actions:'{\n  "workflow": "deploy-payment-service",\n  "repository": "org/payment-service",\n  "conclusion": "failure",\n  "ref": "refs/heads/main",\n  "head_commit": {"message": "feat: increase connection pool size to 200"},\n  "actor": "deploy-bot"\n}',
     generic:'{\n  "service": "Payment Gateway",\n  "severity": "P1",\n  "shortDescription": "Payment gateway 503 — all transactions failing",\n  "observation": "Monitoring alert: HTTP 503 on PAY-GW-PROD-01 since 14:32",\n  "detection": "Automated monitoring",\n  "ci": "PAY-GW-PROD-01"\n}'
@@ -13848,8 +13899,9 @@ var GLOSSARY_STANDARD = {
     {a:'SLI', t:'Service Level Indicator', d:'The actual measured metric used to assess whether an SLO is being met. For example, request success rate, latency percentile, or error rate.'},
     {a:'KEDB', t:'Known Error Database', d:'A database of known errors and their documented workarounds. Part of problem management. Enables faster resolution when the same issue recurs.'},
     {a:'RFC', t:'Request for Change', d:'A formal proposal to make a change to a service or infrastructure component. Triggers the change management process.'},
-    {a:'CAB', t:'Change Advisory Board', d:'A group that reviews, assesses and authorises changes. Typically meets on a scheduled basis. High-risk or emergency changes may go to an ECAB.'},
-    {a:'ECAB', t:'Emergency Change Advisory Board', d:'A subset of the CAB convened rapidly to review and authorise emergency changes. Quorum is typically smaller than the full CAB.'},
+    {a:'CAB', t:'Change Advisory Board', d:'A group that advises on, and in many organisations authorises, changes. Usually meets on a schedule. In ITIL 4 it is one form of change authority, not a requirement for every change.'},
+    {a:'Change authority', t:'Change authority (ITIL 4)', d:'The person or group responsible for authorising a change. ITIL 4 matches it to the type and risk of the change, so it can be a peer reviewer, team lead, change manager, CAB or ECAB.'},
+    {a:'ECAB', t:'Emergency Change Advisory Board', d:'A small group convened quickly to assess and authorise emergency changes. The name comes from earlier ITIL versions and is still widely used. ITIL 4 only asks for a suitable change authority.'},
     {a:'PIR', t:'Post-Implementation Review', d:'A review conducted after a change has been implemented to assess whether it achieved its objectives and identify lessons learned.'},
     {a:'CSI', t:'Continual Service Improvement', d:'The ongoing practice of reviewing and improving services, processes and practices. One of the five core ITIL lifecycle stages (v3) and a practice in ITIL 4.'},
     {a:'RACI', t:'Responsible, Accountable, Consulted, Informed', d:'A responsibility assignment matrix defining roles in a process or activity. Used in incident and change management to clarify who does what.'},
@@ -13903,9 +13955,9 @@ var GLOSSARY_STANDARD = {
 
 var GLOSSARY_PLATFORM = {
   snow: [
-    {a:'INC', t:'Incident table', d:'The incident management table in ServiceNow. Record numbers prefixed INC. Fields: caller_id, assignment_group, category, subcategory, short_description, description, close_code, resolution_notes.'},
-    {a:'PRB', t:'Problem table', d:'The problem management table in ServiceNow. Record numbers prefixed PRB. Key field: problem_state (1=Open, 2=Known Error, 3=Pending Change, 4=Closed).'},
-    {a:'CHG', t:'Change Request table', d:'The change management table in ServiceNow. Record numbers prefixed CHG. Fields: type (Standard/Normal/Emergency), risk, impact, implementation_plan, backout_plan.'},
+    {a:'INC', t:'Incident table', d:'The incident management table in ServiceNow. Record numbers prefixed INC. Fields: caller_id, assignment_group, category, subcategory, short_description, description, close_code, close_notes.'},
+    {a:'PRB', t:'Problem table', d:'The problem management table in ServiceNow. Record numbers prefixed PRB. Default states: New, Assess, Root Cause Analysis, Fix in Progress, Resolved, Closed (values 101 to 107). Older instances use Open, Known Error, Pending Change and Closed/Resolved (1 to 4).'},
+    {a:'CHG', t:'Change Request table', d:'The change management table in ServiceNow. Record numbers prefixed CHG. Fields: type (Standard/Normal/Emergency), risk, impact, start_date, end_date, cab_required, implementation_plan, backout_plan, test_plan.'},
     {a:'RITM', t:'Requested Item', d:'A requested item record in ServiceNow (from the service catalogue). Prefixed RITM. Often confused with incidents — RITMs are requests, not incidents.'},
     {a:'REQ', t:'Request', d:'The parent record for service catalogue requests in ServiceNow. Prefixed REQ. Contains one or more RITMs.'},
     {a:'TASK', t:'Task', d:'A work item in ServiceNow, prefixed TASK. Can be a child of incidents, problems or change requests.'},
@@ -13914,7 +13966,7 @@ var GLOSSARY_PLATFORM = {
     {a:'SLA (SN)', t:'SLA in ServiceNow context', d:'ServiceNow SLA definitions are configured in the SLA module. SLA stages: In Progress, Paused, Completed. Breach = SLA missed. Watch = approaching breach threshold. Multiple SLAs can apply to one incident.'},
     {a:'Assignment Group', t:'Assignment Group', d:'The team responsible for resolving an incident or completing a change in ServiceNow. Routing to the correct assignment group is the primary function of the service desk triage.'},
     {a:'Caller', t:'Caller / Caller ID', d:'The person who reported the incident in ServiceNow. Maps to the caller_id field. For internal incidents, this is typically the person who raised the ticket, not the affected end user.'},
-    {a:'Close Code', t:'Resolution Close Code', d:'A mandatory classification applied when closing an incident in ServiceNow. Examples: Solved (Permanently), Solved (Workaround), Not Solved, Duplicate. Required for reporting and trend analysis.'},
+    {a:'Close Code', t:'Resolution Close Code', d:'A mandatory classification applied when closing an incident in ServiceNow. Current defaults include Solution provided, Workaround provided, Resolved by change, Known error and Duplicate. Older instances use values such as Solved (Permanently). Required for reporting and trend analysis.'},
     {a:'Work Notes', t:'Work Notes', d:'Internal notes on a ServiceNow record visible only to resolving teams. Not visible to the caller. Use for investigation updates, handoff notes and technical detail.'},
     {a:'Additional Comments', t:'Additional Comments (Customer Visible)', d:'Notes on a ServiceNow record visible to the caller/customer. Use for customer-facing updates. Never put sensitive technical detail in Additional Comments.'},
     {a:'OOB', t:'Out of Box (ServiceNow)', d:'ServiceNow functionality as delivered without customisation. "OOB behaviour" means how the platform works by default. Relevant when diagnosing whether a bug is in configuration or the platform itself.'},
@@ -13940,7 +13992,7 @@ var GLOSSARY_PLATFORM = {
     {a:'Smartscape', t:'Dynatrace Smartscape', d:'Dynatrace\'s real-time topology map showing relationships between hosts, processes, services and applications. Used to assess blast radius.'},
     {a:'DDM', t:'Datadog Monitor', d:'An alert definition in Datadog that watches a metric, log or trace and triggers a notification when a threshold is met.'},
     {a:'APM (DD)', t:'Datadog APM', d:'Datadog\'s application performance monitoring capability. Provides distributed tracing, service maps and performance baselines.'},
-    {a:'NRQL', t:'New Relic Query Language', d:'The query language used to retrieve and analyse data in New Relic. Equivalent to Datadog\'s DQL or Dynatrace\'s DQL.'},
+    {a:'NRQL', t:'New Relic Query Language', d:'The query language used to retrieve and analyse data in New Relic. Dynatrace\'s equivalent is DQL (Dynatrace Query Language).'},
     {a:'Grafana', t:'Grafana', d:'An open-source platform for monitoring and observability visualisation. Typically connected to Prometheus, InfluxDB, Loki or other data sources. Dashboards in Grafana are referenced during incidents to confirm metrics.'},
     {a:'PromQL', t:'Prometheus Query Language', d:'The query language for Prometheus time-series data. Used to build Grafana panels and alerts.'},
     {a:'Loki', t:'Grafana Loki', d:'A log aggregation system designed to work with Grafana. Queries are written in LogQL.'},
@@ -14490,9 +14542,9 @@ function setStandaloneCRType(type){
   });
   // ITIL note
   var notes={
-    standard:'<strong style="color:var(--green)">Standard Change (ITIL 4)</strong> — Pre-approved, low-risk, well-understood procedure. No CAB approval required. Must be pre-authorised by the Change Manager and documented in the standard change catalogue. Examples: routine patching to a known schedule, pre-approved certificate renewal, standard configuration backup.',
-    normal:'<strong style="color:var(--accent)">Normal Change (ITIL 4)</strong> — Requires formal assessment, scheduling and authorisation by the Change Advisory Board (CAB). Used for all planned changes that are not standard or emergency. CAB review ensures risk assessment, stakeholder awareness and implementation readiness. May be Fast-Track Normal for lower-risk items that do not need full CAB.',
-    emergency:'<strong style="color:var(--red)">Emergency Change (ITIL 4)</strong> — Must be implemented as quickly as possible. Typically to restore service after a major incident or prevent imminent significant impact. Reviewed by the Emergency CAB (ECAB), which is a smaller, faster group than the full CAB. Emergency changes carry higher post-implementation scrutiny and an enhanced PIR is mandatory.'
+    standard:'<strong style="color:var(--green)">Standard Change (ITIL 4)</strong> — Low-risk, pre-authorised, well understood and fully documented. Needs no further authorisation each time it is used. Usually kept in a standard change catalogue. Examples: routine patching to a known schedule, pre-approved certificate renewal, standard configuration backup.',
+    normal:'<strong style="color:var(--accent)">Normal Change (ITIL 4)</strong> — Scheduled, assessed and authorised following a process. The change authority depends on the type and risk of the change: a peer reviewer or team lead for low risk, a change manager or Change Advisory Board (CAB) for higher risk. ITIL 4 does not require every normal change to go to a CAB, but your organisation may.',
+    emergency:'<strong style="color:var(--red)">Emergency Change (ITIL 4)</strong> — Must be implemented as soon as possible, for example to resolve an incident or apply a security patch. Still assessed and authorised where possible, but expedited, often by a separate change authority such as an Emergency CAB (ECAB). Review it afterwards: this tool sets the PIR to mandatory for emergency changes.'
   };
   var noteEl=document.getElementById('crStandaloneItilNote');
   if(noteEl)noteEl.innerHTML=notes[type]||'';
@@ -15500,7 +15552,7 @@ function runAllPatterns(metrics,allMetrics,thresholds){
     var ePct=Math.round(m.emergencyPct*100);
     patterns.push({cat:'change',sev:m.emergencyPct>0.35?'high':'medium',team:m.t.name,
       finding:'Emergency changes represent '+ePct+'% of total change volume',
-      interpretation:'Emergency changes bypass the full CAB process and carry higher risk. A rate above 20% suggests either the service is genuinely unstable (requiring frequent emergency fixes) or teams are using the emergency route to avoid CAB scrutiny.',
+      interpretation:'Emergency changes have less time for assessment and testing, so they carry higher risk. A rate above 20% suggests either the service is genuinely unstable (requiring frequent emergency fixes) or teams are using the emergency route to avoid normal scrutiny.',
       probableCause:'If correlated with high P1 volume: emergency changes are legitimately reactive. If P1 volume is low: the emergency classification is being over-applied, possibly to accelerate delivery.',
       action:'Change manager to classify emergency changes as reactive (triggered by incident) vs elective (used for speed). Elective emergency changes should be challenged at next CAB. If reactive: address the root cause driving the instability.'
     });
@@ -15767,7 +15819,7 @@ function runSystemicPatterns(teams,allMetrics,ragResults){
   if(totalAllChgs>0&&totalEmergency/totalAllChgs>0.15){
     patterns.push({cat:'systemic',sev:'medium',team:'Platform-wide',
       finding:'Platform-wide emergency change rate: '+Math.round(totalEmergency/totalAllChgs*100)+'%',
-      interpretation:'A high emergency change rate across the platform suggests either widespread service instability requiring reactive fixes, or that the emergency change route is being used to bypass normal CAB process across multiple teams.',
+      interpretation:'A high emergency change rate across the platform suggests either widespread service instability requiring reactive fixes, or that the emergency change route is being used to bypass the normal change process across multiple teams.',
       probableCause:'Platform instability driving reactive changes, or a cultural pattern of using emergency classification for speed rather than genuine urgency.',
       action:'CAB chair to present a breakdown of emergency changes — reactive vs elective — at this review. Where the emergency route is being used electively, reinforce CAB process expectations. Where reactive: address the stability root causes.'
     });
@@ -18411,6 +18463,10 @@ window.addEventListener('load',()=>{
         <div class="changelog-item">ITIL: ITIL 4 is no longer described as the current edition. ITIL (Version 5) was released in early 2026; definitions in this tool remain ITIL 4</div>
         <div class="changelog-item">FCA: SUP 15.3.1R wording corrected (firms must notify immediately), and the new incident reporting rules in PS26/2, which apply from 18 March 2027, are flagged</div>
         <div class="changelog-item">ICO: updated for the Information Commission, which took over on 30 September 2026. The 72-hour breach duty is unchanged</div>
+        <div class="changelog-item">Change types: wording now follows ITIL 4. Normal changes are authorised by a change authority that matches the risk, which may or may not be a CAB</div>
+        <div class="changelog-item">ServiceNow, Jira and Confluence: field names and addresses checked against vendor documentation and corrected. Custom fields are now labelled as custom</div>
+        <div class="changelog-item">Alert import: Dynatrace, Datadog, New Relic, Grafana and PagerDuty default payloads now load correctly</div>
+        <div class="changelog-item">Change Request record now appears on the outputs screen, with its risk score shown out of 120</div>
         <div class="changelog-item">Weekly monitor: matches whole words in headlines, reports a source that returns nothing as an error, and links each notice to its own source</div>
       </div>
       <div class="changelog-section">

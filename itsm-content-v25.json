@@ -3,7 +3,7 @@
     "content_version": "2026-12-31",
     "schema_version": "1",
     "tool_version": "v25",
-    "changelog": "2026-12-31: Content review. SUP 15.3.1R wording corrected (firms must notify the FCA immediately). FCA PS26/2 added (applies from 18 March 2027). Payment incident wording corrected (regulation 99 notifications go to the FCA). ICO entries updated for the Information Commission. ITIL notes updated for ITIL (Version 5). | 2026-10-10: DORA citations corrected against Regulation (EU) 2022/2554 (Art. 17 no longer described as requiring human oversight; Art. 19 timings attributed to Delegated Regulation (EU) 2025/301; Art. 28 -> Art. 30 for contractual provisions; Art. 9(4)(f) for patching); removed stale RTS-pending notice as Delegated Regulations (EU) 2024/1772 and 2025/301 are published. | 2026-06-03: Corrected DORA Article 18/19 attribution — reporting timelines (4h/72h/1 month) moved to Article 19 entry where they belong; Article 18 entry now correctly describes classification scope only. Updated next_review to Q3 2026. | Initial content layer 2026-01-15: Regulatory guidance validated against FCA Handbook Jan 2026, DORA Articles 17/18/19 (classification criteria: Delegated Regulation (EU) 2024/1772; report content and time limits: Delegated Regulation (EU) 2025/301), UK GDPR/ICO guidance Jan 2026, ITIL 4 current edition.",
+    "changelog": "2026-12-31: Content review. SUP 15.3.1R wording corrected (firms must notify the FCA immediately). FCA PS26/2 added (applies from 18 March 2027). Payment incident wording corrected (regulation 99 notifications go to the FCA). ICO entries updated for the Information Commission. ITIL notes updated for ITIL (Version 5), and change types reworded to the ITIL 4 change authority model. Platform field names and API addresses corrected. DORA Articles 17 and 18 re-checked. | 2026-10-10: DORA citations corrected against Regulation (EU) 2022/2554 (Art. 17 no longer described as requiring human oversight; Art. 19 timings attributed to Delegated Regulation (EU) 2025/301; Art. 28 -> Art. 30 for contractual provisions; Art. 9(4)(f) for patching); removed stale RTS-pending notice as Delegated Regulations (EU) 2024/1772 and 2025/301 are published. | 2026-06-03: Corrected DORA Article 18/19 attribution — reporting timelines (4h/72h/1 month) moved to Article 19 entry where they belong; Article 18 entry now correctly describes classification scope only. Updated next_review to Q3 2026. | Initial content layer 2026-01-15: Regulatory guidance validated against FCA Handbook Jan 2026, DORA Articles 17/18/19 (classification criteria: Delegated Regulation (EU) 2024/1772; report content and time limits: Delegated Regulation (EU) 2025/301), UK GDPR/ICO guidance Jan 2026, ITIL 4 current edition.",
     "next_review": "2027-03-18",
     "maintainer": "Update this file when FCA, EBA, ICO or PeopleCert (ITIL) publish material changes. Increment content_version to YYYY-MM-DD of update. Add entry to changelog.",
     "last_checked_at": "2026-12-31",
@@ -85,15 +85,15 @@
     },
     "dora_article_17": {
       "title": "DORA Article 17 — ICT-related incident management process",
-      "summary": "Requires financial entities to define, establish and implement an ICT-related incident management process to detect, manage and notify ICT-related incidents (Art. 17(1)). All ICT-related incidents must be recorded, with procedures that ensure root causes are identified, documented and addressed (17(2)). The process must include early warning indicators, classification procedures, assigned roles and responsibilities, communication and internal escalation plans, and reporting of major incidents to senior management and the management body (17(3)).",
+      "summary": "Requires financial entities to define, establish and implement an ICT-related incident management process to detect, manage and notify ICT-related incidents (Art. 17(1)). All ICT-related incidents and significant cyber threats must be recorded, with procedures that ensure root causes are identified, documented and addressed (17(2)). The process must include early warning indicators, classification procedures, assigned roles and responsibilities, communication and internal escalation plans, and reporting of major incidents to senior management and the management body (17(3)).",
       "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-      "validated": "2026-10-10"
+      "validated": "2026-12-31"
     },
     "dora_article_18": {
       "title": "DORA Article 18 — Classification of ICT-related incidents",
       "summary": "Establishes the criteria by which ICT-related incidents are classified as major. Classification determines whether Article 19 reporting obligations are triggered. The detailed classification criteria and materiality thresholds are set out in Commission Delegated Regulation (EU) 2024/1772 (published 25 June 2024). Thresholds shown in this tool are a simplified aid — verify against the Delegated Regulation.",
       "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-      "validated": "2026-10-10"
+      "validated": "2026-12-31"
     },
     "dora_article_19": {
       "title": "DORA Article 19 — Reporting of major ICT-related incidents",
@@ -113,13 +113,15 @@
     "version_readiness": "ITIL (Version 5) keeps the 34 management practices largely the same, with some adjustments and a new grouping. Definitions here will be reviewed against Version 5 at a later content review. Until then they are attributed to ITIL 4.",
     "incident_definition": "ITIL 4: Incident — an unplanned interruption to a service or reduction in the quality of a service.",
     "problem_definition": "ITIL 4: Problem — a cause, or potential cause, of one or more incidents. Problems require investigation to identify root cause and implement permanent fix.",
-    "change_definition": "ITIL 4: Change — the addition, modification, or removal of anything that could have a direct or indirect effect on services."
+    "change_definition": "ITIL 4: Change — the addition, modification, or removal of anything that could have a direct or indirect effect on services.",
+    "change_types": "ITIL 4: Standard changes are low-risk, pre-authorised and fully documented. Normal changes are scheduled, assessed and authorised following a process, by a change authority that depends on type and risk. Emergency changes must be implemented as soon as possible and often have their own change authority. A CAB is one form of change authority, not a requirement."
   },
   "glossary_additions": [],
   "platform_notes": {
-    "servicenow_note": "ServiceNow field API names in this tool are validated against Washington DC / Xanadu releases. Core ITSM fields (short_description, description, urgency, impact, assignment_group, cmdb_ci) are stable across all releases. Verify custom field prefixes against your instance configuration.",
-    "jira_note": "Jira REST API v3 field names current as of 2026. Project-specific field IDs (customfield_xxxxx) vary by instance — replace with your organisation's values.",
-    "confluence_note": "Confluence REST API v2 endpoints current. Space keys and parent page IDs are organisation-specific — configure in org profile.",
-    "validated": "2026-01-15"
+    "servicenow_note": "Field names are ServiceNow defaults for incident, problem and change_request, checked in December 2026 against ServiceNow documentation and published table records, not against a live instance. Names starting u_ are custom. Choice values and mandatory fields vary by instance.",
+    "jira_note": "Jira Cloud REST API v3 is the latest version. The description field takes Atlassian Document Format. Project-specific field IDs (customfield_xxxxx) vary by instance.",
+    "confluence_note": "Confluence Cloud pages are created with REST API v2 (/wiki/api/v2/pages) using the numeric spaceId. The v1 content address has been withdrawn on Cloud.",
+    "alerts_note": "Alert import reads the documented default payloads for Dynatrace, Datadog, New Relic workflows, Grafana, PagerDuty v3, AWS CloudWatch and the Azure Monitor common alert schema. Customised payloads need a field mapping.",
+    "validated": "2026-12-31"
   }
 }

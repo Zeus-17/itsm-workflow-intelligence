@@ -145,15 +145,15 @@
   "refs": {
    "dora_article_17": {
     "title": "DORA Article 17 — ICT-related incident management process",
-    "summary": "Requires financial entities to define, establish and implement an ICT-related incident management process to detect, manage and notify ICT-related incidents (Art. 17(1)). All ICT-related incidents must be recorded, with procedures that ensure root causes are identified, documented and addressed (17(2)). The process must include early warning indicators, classification procedures, assigned roles and responsibilities, communication and internal escalation plans, and reporting of major incidents to senior management and the management body (17(3)).",
+    "summary": "Requires financial entities to define, establish and implement an ICT-related incident management process to detect, manage and notify ICT-related incidents (Art. 17(1)). All ICT-related incidents and significant cyber threats must be recorded, with procedures that ensure root causes are identified, documented and addressed (17(2)). The process must include early warning indicators, classification procedures, assigned roles and responsibilities, communication and internal escalation plans, and reporting of major incidents to senior management and the management body (17(3)).",
     "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-    "validated": "2026-10-10"
+    "validated": "2026-12-31"
    },
    "dora_article_18": {
     "title": "DORA Article 18 — Classification of ICT-related incidents",
     "summary": "Establishes the criteria by which ICT-related incidents are classified as major. Classification determines whether Article 19 reporting obligations are triggered. The detailed classification criteria and materiality thresholds are set out in Commission Delegated Regulation (EU) 2024/1772 (published 25 June 2024). Thresholds shown in this tool are a simplified aid — verify against the Delegated Regulation.",
     "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-    "validated": "2026-10-10"
+    "validated": "2026-12-31"
    },
    "dora_article_19": {
     "title": "DORA Article 19 — Reporting of major ICT-related incidents",
@@ -244,12 +244,12 @@
   ]
  },
  "changeRisk": {
-  "risk-total-18": "18 | low | Low Risk — expedited review path | Score: 18/120 — Standard CAB or expedited review.",
-  "risk-total-30": "30 | low | Low Risk — expedited review path | Score: 30/120 — Standard CAB or expedited review.",
-  "risk-total-31": "31 | medium | Medium Risk — standard CAB approval required | Score: 31/120 — Full CAB review. Submit RFC at least 5 business days before planned window.",
-  "risk-total-60": "60 | medium | Medium Risk — standard CAB approval required | Score: 60/120 — Full CAB review. Submit RFC at least 5 business days before planned window.",
-  "risk-total-61": "61 | high | High Risk — full CAB + senior approval required | Score: 61/120 — Senior management approval required in addition to CAB.",
-  "risk-total-120": "120 | high | High Risk — full CAB + senior approval required | Score: 120/120 — Senior management approval required in addition to CAB.",
+  "risk-total-18": "18 | low | Low Risk — local or expedited authorisation | Score: 18/120 — Suggested route: local change authority or expedited review.",
+  "risk-total-30": "30 | low | Low Risk — local or expedited authorisation | Score: 30/120 — Suggested route: local change authority or expedited review.",
+  "risk-total-31": "31 | medium | Medium Risk — change manager or CAB authorisation | Score: 31/120 — Suggested route: change manager or CAB. Check your submission deadline.",
+  "risk-total-60": "60 | medium | Medium Risk — change manager or CAB authorisation | Score: 60/120 — Suggested route: change manager or CAB. Check your submission deadline.",
+  "risk-total-61": "61 | high | High Risk — CAB and senior authorisation | Score: 61/120 — Suggested route: CAB plus senior management approval.",
+  "risk-total-120": "120 | high | High Risk — CAB and senior authorisation | Score: 120/120 — Suggested route: CAB plus senior management approval.",
   "risk-unset-all": "0 |  | Incomplete — 6 of 6 risk factors not set | Score so far: 0 — set all six factors to see the risk level and approval path.",
   "risk-one-unset": "45 |  | Incomplete — 1 of 6 risk factors not set | Score so far: 45 — set all six factors to see the risk level and approval path."
  },

@@ -368,6 +368,61 @@ async function approvalTests(browser, base) {
   await ctx.close();
 }
 
+// ITSM only: documented default payloads from each alert platform load into the form through the real import path.
+async function alertImportTests(browser, base) {
+  if (TOOL !== 'itsm') return;
+  const NAME = BROWSER + ' / alert import (vendor default payloads)', t0 = Date.now();
+  const CASES = [
+    ['dynatrace', { ProblemID: 'P-1', ProblemTitle: 'Failure rate increase', State: 'OPEN', ProblemSeverity: 'ERROR', ImpactedEntities: [{ type: 'SERVICE', name: 'payment-service', entity: 'SERVICE-1' }], ProblemDetailsText: 'details' }, 'payment-service', 'Failure rate increase', null],
+    ['dynatrace', { ProblemID: 'P-2', ProblemTitle: 'Slow', ProblemSeverity: 'PERFORMANCE', ImpactedEntities: 'payment-service, checkout-api' }, 'payment-service', 'Slow', null],
+    ['datadog', { id: '1', title: '[Triggered] High error rate', body: 'b', priority: 'P1', tags: 'env:prod,service:payment-api', hostname: 'h1' }, 'payment-api', '[Triggered] High error rate', 'P1'],
+    ['datadog', { id: '1', title: 'T', body: 'b', alert_type: 'warning', tags: { service: 'old-shape' } }, 'old-shape', 'T', 'P3'],
+    ['newrelic', { id: 'x', title: 'High CPU', priority: 'CRITICAL', impactedEntities: ['checkout-api'], alertConditionNames: ['CPU'] }, 'checkout-api', 'High CPU', 'P1'],
+    ['newrelic', { id: 'x', condition_name: 'Old', details: 'd', targets: [{ name: 'legacy' }] }, 'legacy', 'Old', 'P2'],
+    ['grafana', { status: 'firing', title: '[FIRING:1]', message: 'm', commonLabels: { alertname: 'HighLatency', service: 'payments', severity: 'critical' }, alerts: [{ labels: {}, annotations: { summary: 'latency high' }, fingerprint: 'abc' }] }, 'payments', 'latency high', 'P1'],
+    ['pagerduty_fmt', { event: { event_type: 'incident.triggered', data: { id: 'PGR0', title: 'Payment 503', service: { summary: 'Payments API' }, urgency: 'high', priority: null } } }, 'Payments API', 'Payment 503', 'P2'],
+    ['cloudwatch', { AlarmName: 'CPU', AlarmDescription: 'd', AlarmArn: 'arn', Trigger: { MetricName: 'CPUUtilization', Namespace: 'AWS/EC2' } }, 'AWS/EC2', 'CPU triggered', 'P2'],
+    ['generic', { service: 'S', shortDescription: 'D' }, null, null, null]
+  ];
+  const ctx = await browser.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage();
+  try {
+    await page.goto(base + '/' + TOOL_HTML); await page.waitForTimeout(1200);
+    const bad = await page.evaluate((cases) => cases.map(([src, payload, service, title, sev], i) => {
+      let m = null; const real = window.ITSMTool.loadIncident;
+      window.ITSMTool.loadIncident = (x) => { m = x; return real.call(window.ITSMTool, x); };
+      try { processWebhookPayloadData(payload, src); } catch (e) { return i + ' ' + src + ': crashed: ' + e.message; } finally { window.ITSMTool.loadIncident = real; }
+      if (service !== null && (m.service !== service || m.shortDescription !== title)) return i + ' ' + src + ': ' + JSON.stringify(m);
+      if (service !== null && document.getElementById('t1_service').value !== service) return i + ' ' + src + ': service field shows ' + document.getElementById('t1_service').value;
+      return sev && m.severity !== sev ? i + ' ' + src + ': severity ' + m.severity : null;
+    }).filter(Boolean), CASES);
+    note(!bad.length, NAME, bad.length ? bad.join('; ') : CASES.length + ' payloads loaded', (Date.now() - t0) / 1000);
+  } catch (e) { note(false, NAME, e.message); } finally { await ctx.close(); }
+}
+
+// ITSM only: the guided change form reaches the outputs screen as a readable record.
+async function changeRecordTests(browser, base) {
+  if (TOOL !== 'itsm') return;
+  const NAME = BROWSER + ' / generated records (change request shown, risk out of 120, incident fields)', t0 = Date.now();
+  const ctx = await browser.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage();
+  try {
+    await page.goto(base + '/' + TOOL_HTML); await page.waitForTimeout(1200);
+    const bad = await page.evaluate(() => {
+      const out = [], put = (id, v) => { document.getElementById(id).value = v; }, want = (id, s) => { if (!document.getElementById(id).textContent.includes(s)) out.push(id + ' is missing: ' + s); };
+      put('t1_service', 'Payments'); put('t1_observation', '503 errors'); put('cr_shortdesc', 'Resize pool'); put('cr_tech_approver', 'A Smith'); put('cr_tech_approver_date', '2027-01-05');
+      setSev('P2');
+      const top = ['rf_blast', 'rf_complexity', 'rf_rollback', 'rf_testing', 'rf_history', 'rf_timing'].reduce((n, id) => n + Math.max(...[...document.getElementById(id).options].map((o) => +o.value || 0)), 0);
+      if (top !== 120) out.push('risk factors add up to ' + top + ', not 120');
+      regenSection('change');
+      want('cr_out', '[short_description]: Resize pool'); want('cr_out', '/120)'); want('cr_out', 'A Smith (2027-01-05)');
+      if (!document.getElementById('cr_out').closest('#stage7')) out.push('change record is not on the outputs screen');
+      want('sn_out', 'Target priority: 2 - High'); if (document.getElementById('sn_out').textContent.includes('[severity]: P')) out.push('P rating written to the ServiceNow severity field');
+      if (document.getElementById('scr_pir_required').value !== 'yes_recommended') out.push('normal change review default is ' + document.getElementById('scr_pir_required').value);
+      return out;
+    });
+    note(!bad.length, NAME, bad.join('; ') || 'change and incident records read back correctly', (Date.now() - t0) / 1000);
+  } catch (e) { note(false, NAME, e.message); } finally { await ctx.close(); }
+}
+
 async function fileTests(browser) {
   const ctx = await browser.newContext(), page = await ctx.newPage();
   const errors = [], requests = new Set(), failed = [];
@@ -419,7 +474,7 @@ async function fileTests(browser) {
   console.log('browser: ' + BROWSER + ' ' + browser.version() + '  tool: ' + TOOL + '  repo: ' + REPO);
   let srv = null;
   try {
-    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); }
+    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); await alertImportTests(browser, origin); await changeRecordTests(browser, origin); }
     if (ONLY === 'all' || ONLY === 'file') await fileTests(browser);
   } finally { await browser.close(); if (srv) srv.close(); }
   const failed = results.filter((r) => !r.ok);
