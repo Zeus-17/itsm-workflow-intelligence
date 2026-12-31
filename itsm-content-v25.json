@@ -6,7 +6,7 @@
     "changelog": "2026-12-31: Content review. SUP 15.3.1R wording corrected (firms must notify the FCA immediately). FCA PS26/2 added (applies from 18 March 2027). Payment incident wording corrected (regulation 99 notifications go to the FCA). ICO entries updated for the Information Commission. ITIL notes updated for ITIL (Version 5). | 2026-10-10: DORA citations corrected against Regulation (EU) 2022/2554 (Art. 17 no longer described as requiring human oversight; Art. 19 timings attributed to Delegated Regulation (EU) 2025/301; Art. 28 -> Art. 30 for contractual provisions; Art. 9(4)(f) for patching); removed stale RTS-pending notice as Delegated Regulations (EU) 2024/1772 and 2025/301 are published. | 2026-06-03: Corrected DORA Article 18/19 attribution — reporting timelines (4h/72h/1 month) moved to Article 19 entry where they belong; Article 18 entry now correctly describes classification scope only. Updated next_review to Q3 2026. | Initial content layer 2026-01-15: Regulatory guidance validated against FCA Handbook Jan 2026, DORA Articles 17/18/19 (classification criteria: Delegated Regulation (EU) 2024/1772; report content and time limits: Delegated Regulation (EU) 2025/301), UK GDPR/ICO guidance Jan 2026, ITIL 4 current edition.",
     "next_review": "2027-03-18",
     "maintainer": "Update this file when FCA, EBA, ICO or PeopleCert (ITIL) publish material changes. Increment content_version to YYYY-MM-DD of update. Add entry to changelog.",
-    "last_checked_at": "2026-12-28",
+    "last_checked_at": "2026-12-31",
     "last_check_result": "notices_found"
   },
   "content_warnings": [
@@ -21,6 +21,34 @@
         "fca"
       ],
       "expires": "2027-09-30"
+    },
+    {
+      "id": "eba_dora_20261222",
+      "type": "info",
+      "title": "EBA — EU DORA and operational resilience — new publication detected",
+      "text": "Joint Board of Appeal dismisses InterXion HeadQuarters B.V.’s appeal against the ESAs on DORA designation. Review for relevance to your EU DORA obligations. Always verify at the authoritative source.",
+      "authority": "https://www.eba.europa.eu/publications-and-media/press-releases/joint-board-appeal-dismisses-interxion-headquarters-bvs-appeal-against-esas-dora-designation",
+      "authorityName": "EBA — original publication",
+      "published": "2026-12-22",
+      "detected": "2026-12-31",
+      "applies_to": [
+        "eu_dora"
+      ],
+      "expires": "2027-03-31"
+    },
+    {
+      "id": "uk_dp_20261218",
+      "type": "info",
+      "title": "GOV.UK — UK data protection law — new publication detected",
+      "text": "Data Use and Access Act 2025: plans for commencement. Review for relevance to your UK data protection obligations. Always verify at the authoritative source.",
+      "authority": "https://www.gov.uk/guidance/data-use-and-access-act-2025-plans-for-commencement",
+      "authorityName": "GOV.UK — original publication",
+      "published": "2026-12-18",
+      "detected": "2026-12-31",
+      "applies_to": [
+        "uk_gdpr"
+      ],
+      "expires": "2027-03-31"
     }
   ],
   "intel_rules": {
