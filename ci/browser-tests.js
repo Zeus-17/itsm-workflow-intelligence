@@ -527,6 +527,42 @@ async function incidentJourneyTests(browser, base) {
   note(!bad.length, NAME, bad.join('; ') || 'two incidents checked', (Date.now() - t0) / 1000);
 }
 
+// ITSM only: a saved incident comes back whole, and a new form starts empty.
+async function restoreTests(browser, base) {
+  if (TOOL !== 'itsm') return;
+  const NAME = BROWSER + ' / save and restore (every field and log, by both routes; blank form stays blank)', t0 = Date.now(), bad = [];
+  const ctx = await browser.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage(); let count = 0;
+  page.on('pageerror', (e) => bad.push('page error: ' + e.message)); page.on('dialog', (d) => d.type() === 'prompt' ? d.accept('kept') : d.accept());
+  const logs = () => page.evaluate(() => JSON.stringify({ t: timelineEvents.filter((e) => !e.step).map((e) => e.text), d: decisionLog.map((d) => d.text), r: reassignLog.length, c: certEntries.length, v: vulnEntries.length, m: metricEntries.length, a: _afterActionData.q1 || '', p: slaPausedMins, s: selectedSev }));
+  const fields = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll([1, 2, 3, 4, 5, 6].map((n) => '#stage' + n + ' [id]').join())].filter((e) => /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && !/^(ra_|decisionInput$|slaPauseReason$|tc_(comp|dep)_input$)/.test(e.id)).map((e) => [e.id, e.type === 'checkbox' ? e.checked : e.value])));
+  const same = async (when, f0, l0) => { const f = await fields(), lost = Object.keys(f0).filter((k) => f[k] !== f0[k]), l = await logs(); if (lost.length) bad.push(when + ' lost: ' + lost.join(' ')); if (l !== l0) bad.push(when + ' logs: ' + l + ' expected ' + l0); };
+  const EMPTY = JSON.stringify({ t: [], d: [], r: 0, c: 0, v: 0, m: 0, a: '', p: 0, s: '' });
+  try {
+    await page.goto(base + '/' + TOOL_HTML); await page.waitForTimeout(1200); await page.evaluate(() => welcomeChoice('skip'));
+    await page.evaluate(() => {
+      document.querySelectorAll([1, 2, 3, 4, 5, 6].map((n) => '#stage' + n + ' [id]').join()).forEach((e) => {
+        if (!/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) || /^(ra_|decisionInput$|slaPauseReason$|tc_(comp|dep)_input$)/.test(e.id)) return;
+        if (e.type === 'checkbox') e.checked = true; else if (e.tagName === 'SELECT') e.selectedIndex = e.options.length - 1; else e.value = e.type === 'datetime-local' ? '2026-12-01T10:00' : e.type === 'date' ? '2026-12-01' : 'v_' + e.id;
+      });
+      setSev('P3'); document.getElementById('i_urgency').value = '1'; document.getElementById('i_impact').value = '1';
+      decisionLog = [{ id: 1, ts: '10:00', text: 'Roll back' }]; reassignLog = [{ from: 'A', to: 'B', reason: 'wrong' }]; certEntries = [{ id: 1, name: 'c', expiry: '2027-01-01' }]; vulnEntries = [{ id: 1, sev: 'high', ref: 'x', desc: 'y' }]; metricEntries = [{ id: 1, name: 'cpu', value: '90', status: 'crit' }];
+      _afterActionData = { q1: 'Restart' }; slaPausedMins = 7; document.getElementById('tlManualInput').value = 'Called supplier'; addManualTimelineEntry();
+    });
+    await page.waitForTimeout(2200); const f0 = await fields(), l0 = await logs(); count = Object.keys(f0).length;
+    await page.evaluate(() => saveNamedSession());
+    await page.reload(); await page.waitForTimeout(1500);
+    if (await logs() !== EMPTY) bad.push('a new form inherits the last incident: ' + await logs());
+    await page.evaluate(() => restoreLastSession()); await page.waitForTimeout(400); await same('Restore last', f0, l0);
+    await page.evaluate(() => clearAllNoConfirm()); await page.waitForTimeout(200); if (await logs() !== EMPTY) bad.push('clearing leaves: ' + await logs());
+    await page.evaluate(() => { document.getElementById('sessionPicker').value = 'itsm_session_kept'; loadSelectedSession(); }); await page.waitForTimeout(400); await same('Saved session', f0, l0);
+    // a session autosaved by the previous version kept its logs under separate keys
+    await page.waitForTimeout(1800); await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('itsm_session')); delete d.logs; localStorage.setItem('itsm_session', JSON.stringify(d)); localStorage.setItem('itsm_timeline', JSON.stringify([{ time: '10:00', date: '01/12', text: 'Older entry', type: 'manual' }])); });
+    await page.reload(); await page.waitForTimeout(1500); await page.evaluate(() => restoreLastSession()); await page.waitForTimeout(400);
+    if (!(await logs()).includes('Older entry')) bad.push('an older autosave loses its timeline');
+  } catch (e) { bad.push(e.message.split('\n')[0]); } finally { await ctx.close(); }
+  note(!bad.length, NAME, bad.join('; ') || count + ' fields and all logs came back', (Date.now() - t0) / 1000);
+}
+
 async function fileTests(browser) {
   const ctx = await browser.newContext(), page = await ctx.newPage();
   const errors = [], requests = new Set(), failed = [];
@@ -578,7 +614,7 @@ async function fileTests(browser) {
   console.log('browser: ' + BROWSER + ' ' + browser.version() + '  tool: ' + TOOL + '  repo: ' + REPO);
   let srv = null;
   try {
-    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); await alertImportTests(browser, origin); await changeRecordTests(browser, origin); await firstVisitTests(browser, origin); await incidentJourneyTests(browser, origin); }
+    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); await alertImportTests(browser, origin); await changeRecordTests(browser, origin); await firstVisitTests(browser, origin); await incidentJourneyTests(browser, origin); await restoreTests(browser, origin); }
     if (ONLY === 'all' || ONLY === 'file') await fileTests(browser);
   } finally { await browser.close(); if (srv) srv.close(); }
   const failed = results.filter((r) => !r.ok);

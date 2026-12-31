@@ -6640,6 +6640,7 @@ function autosave(){
       ['sla_breach','sla_notify','sla_regulatory','pr_recurring','pr_nopermfix','pr_major','pr_risk','pr_proactive']
         .forEach(f=>{const el=document.getElementById(f);if(el)data[f]=el.checked;});
       try{data.changeState=getChangeState();}catch(e){}
+    try{captureIncidentExtras(data);}catch(e){}
       localStorage.setItem('itsm_session',JSON.stringify(data));
       // Save timeline separately
       try{if(typeof timelineEvents!=='undefined')localStorage.setItem('itsm_timeline',JSON.stringify(timelineEvents));}catch(e){}
@@ -7587,6 +7588,7 @@ function saveNamedSession(){
     ['sla_breach','sla_notify','sla_regulatory','pr_recurring','pr_nopermfix','pr_major','pr_risk','pr_proactive']
       .forEach(f=>{const el=document.getElementById(f);if(el)data[f]=el.checked;});
     try{data.changeState=getChangeState();}catch(e){}
+    try{captureIncidentExtras(data);}catch(e){}
     localStorage.setItem(key,JSON.stringify(data));
         // Save obs context
     try{localStorage.setItem('itsm_obs_context',JSON.stringify({platform:obsPlatform,metrics:metricEntries,shOutcomes:shOutcomes}));}catch(e){}
@@ -7600,6 +7602,83 @@ updateOrgLabel();
   }catch(e){showToast('Could not save session: '+e.message,'error');}
 }
 
+// ── SAVE AND RESTORE ONE WHOLE INCIDENT ──────────────────────
+// Autosave and named sessions both use these, so a restored incident is the one that was saved.
+// Every stage field is included, and so are the logs that do not live in form fields.
+function captureIncidentExtras(data){
+  document.querySelectorAll([1,2,3,4,5,6].map(n=>'#stage'+n+' [id]').join()).forEach(el=>{
+    if(!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)||el.id in data||/^(rf_|ra_|decisionInput$|slaPauseReason$|tc_(comp|dep)_input$)/.test(el.id))return;
+    data[el.id]=el.type==='checkbox'?el.checked:el.value;
+  });
+  data.logs={timeline:timelineEvents,decisions:decisionLog,reassign:{log:reassignLog,channel:custChannel},
+    currency:{certEntries,vulnEntries,causality:currencyCausality},obs:{platform:obsPlatform,metrics:metricEntries,shOutcomes},
+    afterAction:_afterActionData,afterActionShown:_afterActionShown,slaPausedMins};
+}
+// Sessions saved before logs were bundled: autosave kept them under separate keys
+function readOlderLogs(){
+  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
+  return{timeline:read('itsm_timeline'),decisions:read('itsm_decisions'),reassign:read('itsm_reassign'),
+    currency:read('itsm_currency_state'),obs:read('itsm_obs_context'),afterAction:read('itsm_afteraction')};
+}
+function applyIncidentLogs(logs){
+  if(!logs)return;
+  timelineEvents=Array.isArray(logs.timeline)?logs.timeline:[];renderTimeline();if(timelineEvents.length)showTimeline();
+  decisionLog=Array.isArray(logs.decisions)?logs.decisions:[];renderDecisionLog();
+  const put=(k,v)=>{if(v)localStorage.setItem(k,JSON.stringify(v));};
+  put('itsm_reassign',logs.reassign);loadReassignState();
+  put('itsm_currency_state',logs.currency);restoreCurrencyState();
+  put('itsm_obs_context',logs.obs);restoreObsContext();
+  _afterActionData=logs.afterAction||{};_afterActionShown=!!logs.afterActionShown||Object.values(_afterActionData).some(Boolean);
+  slaPausedMins=Number(logs.slaPausedMins)||0;
+}
+function applySavedIncident(data,olderLogs){
+  // Clear first without confirm
+  clearAllNoConfirm();
+  // Restore fields
+  Object.keys(data).forEach(k=>{
+    const el=document.getElementById(k);
+    if(!el)return;
+    if(el.type==='checkbox')el.checked=data[k];
+    else el.value=data[k]||'';
+  });
+  if(data.sev)setSev(data.sev);
+  ['i_urgency','i_impact'].forEach(id=>{if(data[id])document.getElementById(id).value=data[id];}); // keep what was saved
+  setTimeout(updateOrgLabel,50);
+  if(data.slaPreset){
+    if(data.slaPreset==='custom'&&data.slaP1){
+      document.getElementById('sla_p1').value=data.slaP1;
+      document.getElementById('sla_p2').value=data.slaP2;
+      document.getElementById('sla_p3').value=data.slaP3;
+      document.getElementById('sla_p4').value=data.slaP4;
+      updateSLAFromInputs();
+    }else{applyPreset(data.slaPreset);}
+  }
+  if(data.coverageMode)setCoverage(data.coverageMode);
+  if(data.businessDays){
+    Object.keys(data.businessDays).forEach(d=>{
+      businessDays[d]=data.businessDays[d];
+      const btn=document.getElementById('day_'+d);
+      if(btn)btn.classList.toggle('active',data.businessDays[d]);
+    });
+  }
+  if(data.bhStart){const el=document.getElementById('bh_start');if(el)el.value=data.bhStart;bhStart=data.bhStart;}
+  if(data.bhEnd){const el=document.getElementById('bh_end');if(el)el.value=data.bhEnd;bhEnd=data.bhEnd;}
+  if(data.rcaMethod)setRCAMethod(data.rcaMethod);
+  if(data.changeState){try{applyChangeState(data.changeState);}catch(e){}}
+  // Restore tech context tags
+  ['tc_comp','tc_dep'].forEach(prefix=>{
+    const dataEl=document.getElementById(prefix+'_data');
+    const tagsEl=document.getElementById(prefix+'_tags');
+    if(dataEl&&tagsEl&&dataEl.value){
+      tagsEl.innerHTML='';
+      dataEl.value.split('||').filter(Boolean).forEach(tag=>renderTag(tag,tagsEl,prefix+'_tags',prefix+'_data'));
+    }
+  });
+  _regTriageLast=g('t1_regulatory')||'0';updateScore();calcMTTR();
+  applyIncidentLogs(data.logs||olderLogs);
+  startSLAClock();
+}
+
 function loadSelectedSession(){
   const picker=document.getElementById('sessionPicker');
   if(!picker||!picker.value){showToast('Select a session to load.','warn');return;}
@@ -7607,52 +7686,7 @@ function loadSelectedSession(){
     const raw=localStorage.getItem(picker.value);
     if(!raw){showToast('Session not found.','warn');return;}
     const data=JSON.parse(raw);
-    // Clear first without confirm
-    clearAllNoConfirm();
-    // Restore fields
-    Object.keys(data).forEach(k=>{
-      const el=document.getElementById(k);
-      if(!el)return;
-      if(el.type==='checkbox')el.checked=data[k];
-      else el.value=data[k]||'';
-    });
-    if(data.sev)setSev(data.sev);
-    setTimeout(updateOrgLabel,50);
-    if(data.slaPreset){
-      if(data.slaPreset==='custom'&&data.slaP1){
-        document.getElementById('sla_p1').value=data.slaP1;
-        document.getElementById('sla_p2').value=data.slaP2;
-        document.getElementById('sla_p3').value=data.slaP3;
-        document.getElementById('sla_p4').value=data.slaP4;
-        updateSLAFromInputs();
-      }else{applyPreset(data.slaPreset);}
-    }
-    if(data.coverageMode)setCoverage(data.coverageMode);
-    if(data.businessDays){
-      Object.keys(data.businessDays).forEach(d=>{
-        businessDays[d]=data.businessDays[d];
-        const btn=document.getElementById('day_'+d);
-        if(btn)btn.classList.toggle('active',data.businessDays[d]);
-      });
-    }
-    if(data.bhStart){const el=document.getElementById('bh_start');if(el)el.value=data.bhStart;bhStart=data.bhStart;}
-    if(data.bhEnd){const el=document.getElementById('bh_end');if(el)el.value=data.bhEnd;bhEnd=data.bhEnd;}
-    if(data.rcaMethod)setRCAMethod(data.rcaMethod);
-    if(data.changeState){try{applyChangeState(data.changeState);}catch(e){}}
-    // Restore tech context tags
-    ['tc_comp','tc_dep'].forEach(prefix=>{
-      const dataEl=document.getElementById(prefix+'_data');
-      const tagsEl=document.getElementById(prefix+'_tags');
-      if(dataEl&&tagsEl&&dataEl.value){
-        tagsEl.innerHTML='';
-        dataEl.value.split('||').filter(Boolean).forEach(tag=>renderTag(tag,tagsEl,prefix+'_tags',prefix+'_data'));
-      }
-    });
-    _regTriageLast=g('t1_regulatory')||'0';updateScore();calcMTTR();
-    if(typeof renderTimeline==='function')renderTimeline();
-    setTimeout(restoreObsContext,100);
-    setTimeout(restoreCurrencyState,120);
-    if(typeof loadReassignState!=='undefined')setTimeout(loadReassignState,140);
+    applySavedIncident(data,null);
     const sv=document.getElementById('saveStatus');
     if(sv){sv.textContent='Session loaded';sv.classList.add('saved');}
   }catch(e){showToast('Could not load session: '+e.message,'error');}
@@ -7683,8 +7717,9 @@ function resetIncidentCarryover(){
   ['i_urgency','i_impact'].forEach(id=>{const el=document.getElementById(id);if(el)delete el.dataset.suggested;});
   _regTriageLast='0';slaPaused=false;slaPausedAt=null;slaPausedMins=0;
   _afterActionShown=false;_afterActionData={};
+  decisionLog=[];renderDecisionLog();
   document.querySelectorAll('#afterActionModal textarea').forEach(el=>{el.value='';});
-  try{localStorage.removeItem('itsm_afteraction');}catch(e){}
+  ['itsm_afteraction','itsm_decisions'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
 }
 function clearAllNoConfirm(){
   localStorage.removeItem('itsm_session');
@@ -8074,6 +8109,7 @@ function addManualTimelineEntry(){
   if(!input||!input.value.trim())return;
   addTimelineEvent(input.value.trim(),'manual');
   input.value='';
+  autosave();
 }
 
 function renderTimeline(){
@@ -8442,24 +8478,8 @@ function showIntegrationGuide(){
 // ════════════════════════════════════════════════════════════════
 // LOAD TIMELINE ON RESTORE
 // ════════════════════════════════════════════════════════════════
-window.addEventListener('load',()=>{
-  setTimeout(obStart,700);
-  try{
-    const tl=localStorage.getItem('itsm_timeline');
-    if(tl){
-      try{
-        var parsed=JSON.parse(tl);
-        if(Array.isArray(parsed)&&parsed.length>0){
-          timelineEvents=parsed;
-          renderTimeline();
-          showTimeline();
-        }
-      }catch(e){}
-    }
-    const dl=localStorage.getItem('itsm_decisions');
-    if(dl){try{var pd=JSON.parse(dl);if(Array.isArray(pd)){decisionLog=pd;renderDecisionLog();}}catch(e){}}
-  }catch(e){}
-});
+// The form opens blank, so the last incident's logs stay with it until Restore last is used.
+window.addEventListener('load',()=>{setTimeout(obStart,700);});
 
 
 // ════════════════════════════════════════════════════════════════
@@ -13800,27 +13820,11 @@ function restoreLastSession(){
       return;
     }
         var data=JSON.parse(raw);
-    clearAllNoConfirm();
-    // Restore all fields
-    Object.keys(data).forEach(function(k){
-      var el=document.getElementById(k);
-      if(!el)return;
-      if(el.type==='checkbox')el.checked=data[k];
-      else el.value=data[k]||'';
-    });
-    if(data.sev)setSev(data.sev);
-    if(data.isMajor)setMajor(data.isMajor);
-    if(data.changeState){try{applyChangeState(data.changeState);}catch(e){}}
-    updateScore();
-    if(typeof calcMTTR==='function')calcMTTR();
-    if(typeof renderTimeline==='function')renderTimeline();
-    setTimeout(restoreObsContext,100);
-    setTimeout(restoreCurrencyState,120);
-    if(typeof loadReassignState==='function')setTimeout(loadReassignState,140);
+    applySavedIncident(data,data.logs?null:readOlderLogs());
     var s=document.getElementById('saveStatus');
     if(s){s.textContent='Session restored';s.classList.add('saved');s.style.cursor='';
       setTimeout(function(){s.textContent='Auto-save on';s.classList.remove('saved');},2000);}
-    addTimelineEvent&&hasActiveIncidentData()&&addTimelineEvent('Session restored from saved state','auto');
+    addTimelineEvent&&hasActiveIncidentData()&&addTimelineEvent('Session restored from saved state','auto',true);
   }catch(e){
     showToast('Could not restore session: '+e.message,'error');
   }
@@ -17546,6 +17550,7 @@ function submitAfterAction(){
     ts:new Date().toISOString()
   };
   try{localStorage.setItem('itsm_afteraction',JSON.stringify(_afterActionData));}catch(e){}
+  autosave();
   skipAfterAction();
   showToast('After-action answers saved — they will appear in your PIR output.','success',3500);
   if(typeof addTimelineEvent==='function')addTimelineEvent('After-action review completed','auto');
@@ -18098,7 +18103,6 @@ document.getElementById('mi_declared').value=new Date().toISOString().slice(0,16
 loadActions();
 loadCustomFields();
 wireKICheck();
-if(typeof loadReassignState!=='undefined')loadReassignState();
 
 // Restore on load if session exists
 window.addEventListener('load',()=>{
@@ -18582,6 +18586,8 @@ window.addEventListener('load',()=>{
         <div class="changelog-item">Status Page Update now appears on the outputs screen and is included when you copy, download or sanitise outputs</div>
         <div class="changelog-item">The Simple issue choice on the welcome screen now turns on Lite Mode</div>
         <div class="changelog-item">Lite Mode no longer hides the Sessions bar behind the menu</div>
+        <div class="changelog-item">Restore last and saved sessions now bring back the whole incident, including the timeline, decisions, reassignments and approval checklist</div>
+        <div class="changelog-item">A new form opens blank instead of showing the last incident’s timeline</div>
         <div class="changelog-item">Typing in the observation box now saves and counts characters as it should</div>
         <div class="changelog-item">Urgency and impact start at values that match the severity you choose, instead of always 1</div>
         <div class="changelog-item">SLA clock stops at the resolved time, and every output now reports the same SLA result</div>
