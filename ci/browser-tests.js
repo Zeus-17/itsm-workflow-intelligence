@@ -53,9 +53,9 @@ function serve() {
 
 async function launch() {
   const sys = { msedge: 'msedge', chrome: 'chrome' };
-  if (sys[BROWSER]) return pw.chromium.launch({ channel: sys[BROWSER], headless: true });
+  if (sys[BROWSER]) return settleBeforeLeaving(await pw.chromium.launch({ channel: sys[BROWSER], headless: true }));
   if (!pw[BROWSER]) throw new Error('unknown browser ' + BROWSER);
-  return pw[BROWSER].launch({ headless: true });
+  return settleBeforeLeaving(await pw[BROWSER].launch({ headless: true }));
 }
 
 const results = [];
@@ -724,6 +724,23 @@ async function linkTests(browser, base) {
     if (JSON.stringify(got) !== JSON.stringify(want)) bad.push('arrived as ' + JSON.stringify(got));
   } catch (e) { bad.push(e.message.split('\n')[0]); } finally { await ctx.close(); }
   note(!bad.length, NAME, bad.join('; ') || 'details survive the redirect, percent signs included', (Date.now() - t0) / 1000);
+}
+
+// Leaving a page while one of its own files is still downloading cancels the download, and WebKit reports that as a page
+// error ("due to access control checks"). Tests on a simulated clock reload within milliseconds, so whether it happened was
+// down to luck. Wait for this site's own requests to finish (5 seconds at most) before any reload or close.
+function settleBeforeLeaving(browser) {
+  const open = browser.newContext.bind(browser);
+  browser.newContext = async (opts) => {
+    const ctx = await open(opts), busy = new Set(), own = (r) => /^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(r.url());
+    ctx.on('request', (r) => { if (own(r)) busy.add(r); });
+    for (const done of ['requestfinished', 'requestfailed']) ctx.on(done, (r) => busy.delete(r));
+    const quiet = async () => { for (let i = 0, still = 0; i < 100 && still < 5; i++) { await new Promise((ok) => setTimeout(ok, 50)); still = busy.size ? 0 : still + 1; } };   // a quarter of a second with nothing in progress: a request can start just after a single look
+    ctx.on('page', (page) => { const reload = page.reload.bind(page); page.reload = async (o) => { await quiet(); return reload(o); }; });
+    const close = ctx.close.bind(ctx); ctx.close = async (o) => { await quiet(); return close(o); };
+    return ctx;
+  };
+  return browser;
 }
 
 async function fileTests(browser) {
