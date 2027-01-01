@@ -17037,7 +17037,7 @@ function readURLParams(){
       var val=params.get(param);
       if(!val)return;
       var el=document.getElementById(_urlParamFieldMap[param]);
-      if(el&&el.tagName!=='SELECT'){el.value=decodeURIComponent(val);hasData=true;}
+      if(el&&el.tagName!=='SELECT'){el.value=val;hasData=true;}
     });
     // Severity
     var sev=params.get('sev')||params.get('severity');

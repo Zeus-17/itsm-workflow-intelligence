@@ -588,6 +588,84 @@ async function clockAndLayoutTests(browser, base) {
   note(!bad.length, NAME, bad.join('; ') || 'two time zones and six stages at 390px checked', (Date.now() - t0) / 1000);
 }
 
+// RM only: one release from planning to a signed-off review, on a clock where the local date and the UTC date differ.
+async function releaseJourneyTests(browser, base) {
+  if (TOOL !== 'rm') return;
+  for (const [timezoneId, utc, today, now] of [['Pacific/Auckland', '2027-06-14T20:30:00Z', '2027-06-15', '2027-06-15T08:30'], ['America/Los_Angeles', '2027-06-15T03:30:00Z', '2027-06-14', '2027-06-14T20:30'], ['Europe/London', '2027-06-14T23:30:00Z', '2027-06-15', '2027-06-15T00:30']]) {
+    const NAME = BROWSER + ' / full release, ' + timezoneId, t0 = Date.now(), bad = [], asked = [];
+    const ctx = await browser.newContext({ serviceWorkers: 'block', timezoneId }), page = await ctx.newPage();
+    page.on('pageerror', (e) => bad.push('page error: ' + e.message));
+    page.on('dialog', (d) => { asked.push(d.message()); return d.type() === 'prompt' ? d.accept(/Hypercare/.test(d.message()) ? '48' : 'Dana Ops') : d.accept(); });
+    const is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(what + ': ' + JSON.stringify(got) + ' not ' + JSON.stringify(want)); };
+    try {
+      await page.clock.install({ time: new Date(utc) });
+      await page.goto(base + '/' + TOOL_HTML); await page.clock.runFor(1500);
+      const r1 = await page.evaluate((today) => {
+        const $ = (i) => document.getElementById(i), out = {}; let savedRow; dismissWelcome(); switchTab('planner');
+        $('rel-name').value = 'Payments 4.2'; $('rel-type').value = 'major'; $('rel-date').value = today; $('rel-notes').value = 'Adds v4.2 tokens. No change.';
+        $('gt-ref').value = 'PAY-1'; addGoldenThreadRef(); addScopeItem(); $('si-title').value = 'Tokens'; saveScopeItem(); $('risk-desc').value = 'Latency'; savePlannerRisk(); savedRow = document.querySelector('#risk-register-list select'); savedRow.value = '5'; savedRow.onchange(); out.score = _pendingRisks[0].score; $('risk-desc').value = 'Mistake'; savePlannerRisk(); document.querySelectorAll('#risk-register-list .tref-del')[1].click(); addRunbookStep(); _pendingRunbook[0].description = 'Redeploy 4.1'; _pendingRunbook[0].type = 'rollback';
+        addCustomField('rel-custom-fields'); const cf = document.querySelectorAll('#rel-custom-fields input'); cf[0].value = 'Cost centre'; cf[1].value = 'CC-9'; $('env-sit').checked = false; $('env-sit').checked = true; $('env-uat').checked = false;
+        switchTab('gates'); switchTab('planner'); out.kept = [_gtPendingRefs.length, _pendingScopeItems.length, _pendingRisks.length, _pendingRunbook.length, document.querySelectorAll('.gt-node').length]; $('env-uat').checked = true;
+        saveRelease(); const R = STATE.releases[0]; out.saved = [R.goldenThread.length, R.scopeItems.length, R.risks.length, R.runbook.length, R.customFields[0].value]; out.due = $('kpi-gates-due').textContent;
+        switchTab('planner'); $('rel-name').value = 'Second'; saveRelease(); const S = STATE.releases[1]; out.second = [S.goldenThread.length, S.scopeItems.length, S.risks.length, S.runbook.length, S.customFields.length, S.envPath.length]; deleteRelease(S.id);
+        switchTab('gates'); $('gates-release-select').value = R.id; renderGates();
+        openGateSignOff(R.id, 'dev-complete'); out.gateDate = $('gso-date').value; saveGateSignOff(); out.noName = R.gates[0].status;
+        window.sign = (id, outcome, notes) => { openGateSignOff(R.id, id); $('gso-name').value = 'Ana'; $('gso-outcome').value = outcome; $('gso-notes').value = notes || ''; saveGateSignOff(); };
+        sign('dev-complete', 'passed'); sign('code-review', 'waived'); out.noReason = R.gates[1].status; closeModal('gateSignOffModal'); sign('code-review', 'waived', 'Accepted'); sign('sit', 'passed'); sign('uat', 'passed'); sign('preprod', 'passed'); sign('sit', 'failed', 'Two tests failed');
+        STATE.defects.push({ id: 'd1', title: 'Amex fails', releaseId: R.id, severity: 'critical', classification: 'blocker', status: 'open', deliveryModel: 'api', waiver: '', ticket: '' }, { id: 'd2', title: 'Slow help page', releaseId: R.id, severity: 'low', classification: 'known', status: 'open', deliveryModel: 'api', waiver: '', ticket: '' });
+        window.report = (a) => { switchTab('reports'); $('report-release-select').value = R.id; setAudience(a); return $('report-output').textContent; };
+        const exec = report('exec'); out.reportDate = $('report-date').value; out.exec = [/Next Gate: .*FAILED/.test(exec), /NO-GO — resolve 1 open blocker\(s\) and 1 failed gate/.test(exec), !/On Track|cleared|All gates complete/.test(exec)]; out.ae = /Slow help page/.test(report('ae')); out.pir = /✗ System Integration/.test(report('pir'));
+        applyDefectStatusChange(STATE.defects[0], 'resolved_confirmed', { by: 'Quinn' }); sign('sit', 'passed');
+        openGNGWizard(R.id); advanceGNG(); advanceGNG(); advanceGNG(); $('gng-risk-notes').value = 'Latency accepted'; advanceGNG(); out.decisionTime = $('gng-decided-at').value; $('gng-decided-by').value = 'Head'; $('gng-rationale').value = 'Ready'; selectGNGDecision('go'); out.typed = [$('gng-decided-by').value, $('gng-rationale').value]; recordGNGDecision(); out.decision = [R.gngDecision.riskNotes, R.gngDecision.rationale, R.gngDecision.rollback];
+        switchTab('environments'); $('env-release-select').value = R.id; renderEnvironments(); editEnv(R.id, 'DEV'); out.focus = document.activeElement.id; return out;
+      }, today);
+      is('planner lists kept', r1.kept, [1, 1, 1, 1, 1]); is('saved', r1.saved, [1, 1, 1, 1, 'CC-9']); is('risk score after a change', r1.score, 15); is('due today', r1.due, '1'); is('second release', r1.second, [0, 0, 0, 0, 0, 5]);
+      is('gate date', r1.gateDate, today); is('report date', r1.reportDate, today); is('decision time', r1.decisionTime, now); is('sign-off without a name', r1.noName, 'not-started'); is('waiver without a reason', r1.noReason, 'not-started');
+      is('executive brief', r1.exec, [true, true, true]); is('known issues for customers', r1.ae, true); is('failed gate in the review', r1.pir, true); is('typed decision kept', r1.typed, ['Head', 'Ready']); is('decision', r1.decision, ['Latency accepted', 'Ready', 'Redeploy 4.1']); is('environment box', r1.focus, 'env-ver-DEV');
+      await page.clock.runFor(3000); if (asked.some((m) => /Start Hypercare/.test(m))) bad.push('hypercare offered before the deployment');
+      await page.evaluate(() => { const id = STATE.releases[0].id; ['DEV', 'SIT', 'UAT', 'PRE-PROD', 'PROD'].forEach((e) => promoteEnv(id, e)); }); await page.clock.runFor(1500);
+      if (!asked.some((m) => /Start Hypercare/.test(m))) bad.push('hypercare not offered after the deployment');
+      let link = ''; await page.evaluate(() => { window.open = (u) => { window.__url = u; }; openITSMFromHypercare(); }); link = await page.evaluate(() => window.__url);
+      if (!/itsm-workflow-tool-v25\.html\?service=Payments/.test(link) || /sev=/.test(link)) bad.push('incident link: ' + link.slice(0, 140));
+      is('hypercare checks shown', await page.evaluate(() => document.querySelectorAll('#hypercareModalBody input').length), 5);
+      await page.reload(); await page.clock.runFor(1500); await page.clock.fastForward(49 * 3600e3); await page.clock.runFor(1500);
+      is('finished window waits', await page.evaluate(() => [document.getElementById('hypercareBanner').classList.contains('active'), STATE.releases[0].status]), [true, 'hypercare']);
+      const r2 = await page.evaluate(() => {
+        const $ = (i) => document.getElementById(i), R = STATE.releases[0], out = {}; R.retro.wentWell.push('<i id="inj">x</i>'); _reviewReleaseId = R.id; switchTab('pir'); out.escaped = !$('inj');
+        const d = new Date(), pad = (n) => String(n).padStart(2, '0'); out.comms = $('comms-datetime').value === d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+        $('pir-by').value = 'Pat'; $('pir-date').value = '2027-06-20'; completePIR(R.id); out.noRole = !!R.pir.signedOff; $('pir-role').value = 'RM'; completePIR(R.id); out.closed = [R.status, $('hypercareBanner').classList.contains('active')];
+        switchTab('integration'); $('int-snow-release').value = R.id; generateSnowOutput(); const s = $('int-snow-output').textContent; out.snow = [/1\. Redeploy 4\.1/.test(s), !/08:00:00/.test(s)];
+        switchTab('calendar'); out.today = +document.querySelector('.cal-cell.today .cal-day-num').textContent === d.getDate(); switchTab('dashboard'); $('filterStatus').value = 'closed'; $('filterStatus').onchange(); out.filter = /Payments/.test($('releasesTableBody').textContent); return out;
+      });
+      is('review and close', r2, { escaped: true, comms: true, noRole: false, closed: ['closed', false], snow: [true, true], today: true, filter: true });
+    } catch (e) { bad.push(e.message.split('\n')[0]); } finally { await ctx.close(); }
+    note(!bad.length, NAME, bad.join('; ') || 'planned, decided, deployed, reviewed and closed; local dates throughout', (Date.now() - t0) / 1000);
+  }
+  const NAME = BROWSER + ' / phone layout', t0 = Date.now(), ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } }), page = await ctx.newPage(); let wide = [];
+  try {
+    await page.goto(base + '/' + TOOL_HTML); await page.waitForTimeout(1200);
+    wide = await page.evaluate(async () => {
+      dismissWelcome(); loadScenario(SCENARIOS[1].id); const id = STATE.releases[0].id, out = []; _reviewReleaseId = id;
+      for (const b of document.querySelectorAll('[id^="tab-btn-"]')) { const n = b.id.slice(8); switchTab(n); for (const [s, f] of [['gates-release-select', renderGates], ['env-release-select', renderEnvironments]]) if (document.getElementById(s).offsetParent) { document.getElementById(s).value = id; f(); } await new Promise((ok) => setTimeout(ok, 120)); const o = document.documentElement.scrollWidth - document.documentElement.clientWidth; if (o > 0) out.push(n + ' by ' + o); }
+      return out;
+    });
+  } catch (e) { wide.push(e.message.split('\n')[0]); } finally { await ctx.close(); }
+  note(!wide.length, NAME, wide.length ? 'wider than the screen: ' + wide : 'every tab fits 390px', (Date.now() - t0) / 1000);
+}
+
+// Both: the folder address keeps the details in a link. ITSM: an incident opened from the release tool arrives filled in.
+async function linkTests(browser, base) {
+  const NAME = BROWSER + ' / links with details', t0 = Date.now(), bad = [], ctx = await browser.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage();
+  try {
+    const q = TOOL === 'rm' ? '?release=Payments+5%25+canary&type=major' : '?service=Payments+5%25+canary&shortdesc=%5BHypercare%5D+Payments&observation=Errors+at+5%25';
+    await page.goto(base + '/index.html' + q); await page.waitForURL('**/' + TOOL_HTML + '*'); await page.waitForTimeout(1500);
+    const got = await page.evaluate((ids) => ids.map((i) => document.getElementById(i).value), TOOL === 'rm' ? ['rel-name', 'rel-type'] : ['t1_service', 't1_observation', 'i_shortdesc']);
+    const want = TOOL === 'rm' ? ['Payments 5% canary', 'major'] : ['Payments 5% canary', 'Errors at 5%', '[Hypercare] Payments'];
+    if (JSON.stringify(got) !== JSON.stringify(want)) bad.push('arrived as ' + JSON.stringify(got));
+  } catch (e) { bad.push(e.message.split('\n')[0]); } finally { await ctx.close(); }
+  note(!bad.length, NAME, bad.join('; ') || 'details survive the redirect, percent signs included', (Date.now() - t0) / 1000);
+}
+
 async function fileTests(browser) {
   const ctx = await browser.newContext(), page = await ctx.newPage();
   const errors = [], requests = new Set(), failed = [];
@@ -639,7 +717,7 @@ async function fileTests(browser) {
   console.log('browser: ' + BROWSER + ' ' + browser.version() + '  tool: ' + TOOL + '  repo: ' + REPO);
   let srv = null;
   try {
-    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); await alertImportTests(browser, origin); await changeRecordTests(browser, origin); await firstVisitTests(browser, origin); await incidentJourneyTests(browser, origin); await restoreTests(browser, origin); await clockAndLayoutTests(browser, origin); }
+    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); await alertImportTests(browser, origin); await changeRecordTests(browser, origin); await firstVisitTests(browser, origin); await incidentJourneyTests(browser, origin); await restoreTests(browser, origin); await clockAndLayoutTests(browser, origin); await releaseJourneyTests(browser, origin); await linkTests(browser, origin); }
     if (ONLY === 'all' || ONLY === 'file') await fileTests(browser);
   } finally { await browser.close(); if (srv) srv.close(); }
   const failed = results.filter((r) => !r.ok);
