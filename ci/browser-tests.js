@@ -653,14 +653,72 @@ async function releaseJourneyTests(browser, base) {
   note(!wide.length, NAME, wide.length ? 'wider than the screen: ' + wide : 'every tab fits 390px', (Date.now() - t0) / 1000);
 }
 
+// RM only: the guided tour, the webhook examples, outside data, custom labels and the export formats.
+async function tourAndHubTests(browser, base) {
+  if (TOOL !== 'rm') return;
+  const open = async (opts) => { const ctx = await browser.newContext({ serviceWorkers: 'block', ...opts }), page = await ctx.newPage(), bad = []; page.on('pageerror', (e) => bad.push('page error: ' + e.message)); page.on('dialog', (d) => d.accept()); await page.goto(base + '/' + TOOL_HTML); await page.waitForTimeout(1200); await page.evaluate(() => dismissWelcome()); return { ctx, page, bad }; };
+  for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+    const NAME = BROWSER + ' / guided tour at ' + viewport.width + 'px', t0 = Date.now(), { ctx, page, bad } = await open({ viewport }); let steps = 0;
+    try {
+      await page.evaluate(() => startTour()); steps = await page.evaluate(() => obSteps.length);
+      for (let i = 0; i < steps; i++) {
+        await page.waitForTimeout(350);
+        const s = await page.evaluate(() => { const st = obSteps[obStep], t = document.querySelector(st.target).getBoundingClientRect(), h = document.getElementById('obHighlight').getBoundingClientRect(), q = document.getElementById('obTip').getBoundingClientRect(), tab = /tab-btn-(.+)/.exec(st.target); return { on: obStep, hit: Math.abs(h.left + 5 - t.left) < 2 && Math.abs(h.top + 5 - t.top) < 2, seen: t.left >= -1 && t.right <= innerWidth + 1, fits: q.left >= 0 && q.right <= innerWidth && q.bottom <= innerHeight, clear: q.top >= t.bottom, shown: !tab || document.getElementById('tab-' + tab[1]).classList.contains('active') }; });
+        if (s.on !== i || !s.hit || !s.seen || !s.fits || !s.clear || !s.shown) bad.push('step ' + (i + 1) + ' ' + JSON.stringify(s));
+        if (i === 2) { await page.click('#obBack'); if (await page.evaluate(() => obStep) !== 1) bad.push('Back does not go back'); await page.keyboard.press('ArrowRight'); }
+        await page.click('#obNext');
+      }
+      if (await page.evaluate(() => document.getElementById('obOverlay').style.display) !== 'none') bad.push('tour does not end');
+      await page.evaluate(() => startTour()); await page.keyboard.press('Escape'); if (await page.evaluate(() => document.getElementById('obOverlay').style.display) !== 'none') bad.push('Escape does not close the tour');
+    } catch (e) { bad.push(e.message.split('\n')[0]); } finally { await ctx.close(); }
+    note(!bad.length, NAME, bad.join('; ') || steps + ' steps point at the right button and open its tab', (Date.now() - t0) / 1000);
+  }
+  {
+    const NAME = BROWSER + ' / webhook examples never touch a real release', t0 = Date.now(), { ctx, page, bad } = await open({});
+    try {
+      const real = await page.evaluate(() => { RMTool.loadRelease({ name: 'Mine', type: 'major' }); switchTab('integration'); return JSON.stringify(STATE.releases[0]); });
+      await page.click('#sim-btn-jira'); await page.waitForTimeout(150);
+      for (const k of ['snow', 'pipeline', 'jira']) {
+        await page.click('#sim-btn-' + k); await page.locator('#sim-apply-btn').click({ timeout: 15000 }); await page.waitForTimeout(100);
+        if (await page.evaluate(() => JSON.stringify(STATE.releases[0])) !== real) bad.push(k + ' changed a real release');
+      }
+      const r = await page.evaluate(() => { const s = STATE.releases.filter((x) => x.simulated); return [STATE.releases.length, s.length, s[0].gates.filter((g) => g.status === 'passed').map((g) => g.id).join(), s[0].environments.DEV.version, s[0].status, s[0].targetDate > localToday()]; });
+      if (JSON.stringify(r) !== JSON.stringify([2, 1, 'dev-complete,gng', '3.0.0-rc1', 'planning', true])) bad.push('example release: ' + JSON.stringify(r));
+    } catch (e) { bad.push(e.message.split('\n')[0]); } finally { await ctx.close(); }
+    note(!bad.length, NAME, bad.join('; ') || 'three examples applied to one simulated release', (Date.now() - t0) / 1000);
+  }
+  const NAME = BROWSER + ' / imports, custom labels and export formats', t0 = Date.now(), { ctx, page, bad } = await open({});
+  try {
+    const r = await page.evaluate(() => {
+      const $ = (i) => document.getElementById(i), out = {}, take = (x) => { $('int-paste-input').value = typeof x === 'string' ? x : JSON.stringify(x); importPastedRelease(); return $('int-paste-result').textContent; };
+      switchTab('integration'); out.refused = [take('null'), take('[1]'), take('{bad')].map((m) => /^Not imported/.test(m));
+      out.left = take({ name: 'B', type: 'weird', status: 'x', targetDate: 'soon', deliveryModels: 'cloud, nope', components: [{ name: 'API [v2]' }, 'Web'], envPath: 'DEV,PROD' });
+      const B = STATE.releases[0]; out.B = [STATE.releases.length, B.type, B.status, B.targetDate, B.deliveryModels, B.components.map((c) => c.dm), B.envPath];
+      // data saved broken by an earlier version
+      const raw = JSON.parse(localStorage.getItem('rm_state_v1')); raw.releases.push({ id: 'old', name: 'Old', type: 'minor', rag: 'green', status: 'planning', gates: B.gates, deliveryModels: 'cloud' }); localStorage.setItem('rm_state_v1', JSON.stringify(raw)); loadState(); refreshDashboard(); out.rows = document.querySelectorAll('#releasesTableBody tr').length;
+      for (const [c, n] of [['type', 'Regulatory'], ['delivery', 'Mainframe'], ['severity', 'Sev Zero'], ['classification', 'Watch <b>']]) customLabels.push({ id: 'L' + c, name: n, category: c, bg: '#111827', color: '#fff' });
+      injectCustomLabelsIntoUI(); switchTab('planner'); $('rel-name').value = 'Named {x}'; $('rel-type').value = 'custom_Ltype'; document.querySelector('[data-custom-dm]').click(); $('risk-desc').value = 'Slow'; savePlannerRisk(); saveRelease(); const R = STATE.releases[STATE.releases.length - 1];
+      switchTab('defects'); openModal('addDefectModal'); $('def-title').value = 'zz'; $('def-sev').value = 'custom_Lseverity'; $('def-class').value = 'custom_Lclassification'; $('def-release').value = R.id; saveDefect();
+      const d = $('defects-list').textContent; switchTab('dashboard'); const row = $('releasesTableBody').textContent; out.labels = [/Sev Zero/.test(d), /WATCH <B>/.test(d), /REGULATORY/.test(row), /MAINFRAME/.test(row), !/custom_/i.test(d + row)];
+      switchTab('integration'); $('int-jira-release').value = $('int-snow-release').value = R.id; generateJiraOutput(); generateSnowOutput(); const j = $('int-jira-output').textContent, c = $('int-conf-output').textContent, s = $('int-snow-output').textContent, a = $('int-ado-output').textContent;
+      out.exports = [/Status: +Unreleased/.test(j), /Labels: +release, regulatory/.test(j), /^h1\. Named \\\{x\\\}: Release Notes/.test(c), /^h2\. Gate Summary\n\* \(\?\) Gate 1/m.test(c), !/^=|\[[A-Z]/m.test(c), /risk_impact_analysis: \n {2}1\. Slow/.test(s), /Iteration Path: \[Project\]\\\[Iteration\]/.test(a), !/custom_/i.test(j + c + s + a)];
+      return out;
+    });
+    const is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(what + ': ' + JSON.stringify(got)); };
+    is('refused', r.refused, [true, true, true]); if (!['weird', 'soon', 'nope'].every((w) => r.left.includes(w))) bad.push('left out quietly: ' + r.left);
+    is('repaired', r.B, [1, 'minor', 'planning', '', ['cloud'], ['cloud', 'cloud'], ['DEV', 'PROD']]); is('rows', r.rows, 2); is('labels', r.labels, Array(5).fill(true)); is('exports', r.exports, Array(8).fill(true));
+  } catch (e) { bad.push(e.message.split('\n')[0]); } finally { await ctx.close(); }
+  note(!bad.length, NAME, bad.join('; ') || 'bad data reported, labels named, four export formats read back', (Date.now() - t0) / 1000);
+}
+
 // Both: the folder address keeps the details in a link. ITSM: an incident opened from the release tool arrives filled in.
 async function linkTests(browser, base) {
   const NAME = BROWSER + ' / links with details', t0 = Date.now(), bad = [], ctx = await browser.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage();
   try {
-    const q = TOOL === 'rm' ? '?release=Payments+5%25+canary&type=major' : '?service=Payments+5%25+canary&shortdesc=%5BHypercare%5D+Payments&observation=Errors+at+5%25';
+    const q = TOOL === 'rm' ? '?release=Payments+5%25+canary&type=major&notes=Scope+note' : '?service=Payments+5%25+canary&shortdesc=%5BHypercare%5D+Payments&observation=Errors+at+5%25';
     await page.goto(base + '/index.html' + q); await page.waitForURL('**/' + TOOL_HTML + '*'); await page.waitForTimeout(1500);
-    const got = await page.evaluate((ids) => ids.map((i) => document.getElementById(i).value), TOOL === 'rm' ? ['rel-name', 'rel-type'] : ['t1_service', 't1_observation', 'i_shortdesc']);
-    const want = TOOL === 'rm' ? ['Payments 5% canary', 'major'] : ['Payments 5% canary', 'Errors at 5%', '[Hypercare] Payments'];
+    const got = await page.evaluate((ids) => ids.map((i) => document.getElementById(i).value), TOOL === 'rm' ? ['rel-name', 'rel-type', 'rel-notes'] : ['t1_service', 't1_observation', 'i_shortdesc']);
+    const want = TOOL === 'rm' ? ['Payments 5% canary', 'major', 'Scope note'] : ['Payments 5% canary', 'Errors at 5%', '[Hypercare] Payments'];
     if (JSON.stringify(got) !== JSON.stringify(want)) bad.push('arrived as ' + JSON.stringify(got));
   } catch (e) { bad.push(e.message.split('\n')[0]); } finally { await ctx.close(); }
   note(!bad.length, NAME, bad.join('; ') || 'details survive the redirect, percent signs included', (Date.now() - t0) / 1000);
@@ -717,7 +775,7 @@ async function fileTests(browser) {
   console.log('browser: ' + BROWSER + ' ' + browser.version() + '  tool: ' + TOOL + '  repo: ' + REPO);
   let srv = null;
   try {
-    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); await alertImportTests(browser, origin); await changeRecordTests(browser, origin); await firstVisitTests(browser, origin); await incidentJourneyTests(browser, origin); await restoreTests(browser, origin); await clockAndLayoutTests(browser, origin); await releaseJourneyTests(browser, origin); await linkTests(browser, origin); }
+    if (ONLY === 'all' || ONLY === 'http') { srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port; await httpTests(browser, origin); await backupTests(browser, origin); await changeStateTests(browser, origin); await approvalTests(browser, origin); await alertImportTests(browser, origin); await changeRecordTests(browser, origin); await firstVisitTests(browser, origin); await incidentJourneyTests(browser, origin); await restoreTests(browser, origin); await clockAndLayoutTests(browser, origin); await releaseJourneyTests(browser, origin); await tourAndHubTests(browser, origin); await linkTests(browser, origin); }
     if (ONLY === 'all' || ONLY === 'file') await fileTests(browser);
   } finally { await browser.close(); if (srv) srv.close(); }
   const failed = results.filter((r) => !r.ok);
