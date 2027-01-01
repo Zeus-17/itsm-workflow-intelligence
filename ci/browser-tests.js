@@ -647,6 +647,8 @@ async function releaseJourneyTests(browser, base) {
     wide = await page.evaluate(async () => {
       dismissWelcome(); loadScenario(SCENARIOS[1].id); const id = STATE.releases[0].id, out = []; _reviewReleaseId = id;
       for (const b of document.querySelectorAll('[id^="tab-btn-"]')) { const n = b.id.slice(8); switchTab(n); for (const [s, f] of [['gates-release-select', renderGates], ['env-release-select', renderEnvironments]]) if (document.getElementById(s).offsetParent) { document.getElementById(s).value = id; f(); } await new Promise((ok) => setTimeout(ok, 120)); const o = document.documentElement.scrollWidth - document.documentElement.clientWidth; if (o > 0) out.push(n + ' by ' + o); }
+      switchTab('dashboard'); const hid = [...document.querySelectorAll('#releasesTableBody button, #releasesTableBody .gate-pill')].filter((x) => { const r = x.getBoundingClientRect(); return !r.width || r.right > innerWidth; }); if (hid.length) out.push(hid.length + ' release controls out of reach');
+      for (const m of document.querySelectorAll('.modal-overlay')) { openModal(m.id); const b = m.querySelector('.modal'); if (b && (b.getBoundingClientRect().right > innerWidth + 1 || b.scrollWidth > b.clientWidth + 1)) out.push(m.id + ' too wide'); closeModal(m.id); }
       return out;
     });
   } catch (e) { wide.push(e.message.split('\n')[0]); } finally { await ctx.close(); }
